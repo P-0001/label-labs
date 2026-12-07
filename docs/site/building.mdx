@@ -1,0 +1,136 @@
+---
+title: Building
+description: Build and package the Windows, Linux, and macOS apps
+---
+
+# Building
+
+## Build the Wails host
+
+```powershell
+bun run build:wails
+```
+
+Produces `build/wails/labellabs-wails.exe` (plus the Windows ML DLLs beside it) — the Wails host with the
+in-process Go service. The build embeds `build/icon.ico` as the exe's icon,
+generated with [go-winres](https://github.com/tc-hib/go-winres) through
+`go run`, so the first build needs network access to fetch it.
+
+## Build the Windows installer
+
+Install NSIS (`makensis.exe` on PATH or in its default install directory).
+
+```powershell
+# Build the Wails host, minified assets, and NSIS installer
+bun run build:wails-installer
+```
+
+The Wails installer commands:
+
+| Command | WebView2 | pt-converter |
+|---|---|---|
+| `bun run build:wails-installer` | Embedded ~2 MB Microsoft bootstrapper, run at setup only if the machine has no runtime | Included if already staged at `build/backend/pt-converter.exe` |
+| `bun run build:wails-installer-offline` | Fixed-version runtime staged at `build/webview2` (~+400 MB) | Downloaded and checksum-verified during the build |
+
+The default installer stays smaller by using system WebView2 or installing it
+during setup if absent. The build fetches Microsoft's Evergreen bootstrapper
+once, verifies its Authenticode signature, and caches it at
+`build/webview2-bootstrapper/`; setup runs it per-user and checks the registry
+afterwards, warning if the runtime is still missing. The app does not fetch WebView2 at startup. The offline
+installer carries the fixed-version runtime, adding roughly 400 MB so setup
+works without a connection. WebView2 still occupies disk space after setup
+either way.
+
+Manual labeling, export, and CPU `.onnx` inference work offline after setup.
+For offline `.pt` conversion, build the offline installer while connected so
+it can stage `pt-converter.exe`. Both installers and the portable ZIP ship the
+Windows ML runtime (`onnxruntime.dll`, `DirectML.dll`,
+`Microsoft.Windows.AI.MachineLearning.dll`, plus notices) beside the exe, so
+CPU and DirectML inference work offline. `scripts/build-wails.ps1` fetches it
+through `scripts/fetch-winml.ps1` (pinned SHA-256, cached in `build/winml/`);
+`scripts/fetch-winml.sh build/winml/win-x64` does the same on any host.
+
+## Build on Linux and macOS
+
+```sh
+bun run build:unix
+```
+
+`scripts/build-unix.sh` detects the platform, or takes `--platform` with
+`linux-x64`, `linux-arm64`, or `osx-arm64`. It then:
+
+1. Minifies the renderer and builds the host with `CGO_ENABLED=1`.
+2. Runs `scripts/fetch-ort.sh`. This downloads ONNX Runtime 1.32.0 from NuGet
+   and checks it against a pinned SHA-256. The library is written to
+   `build/ort/<platform>/`, which is gitignored.
+3. Packages the app into `dist/`.
+
+| Option                   | Effect                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `--platform <name>`      | Overrides platform detection.                                                             |
+| `--dry-run`              | Checks the platform and version, then prints the plan without building.                   |
+| `--binary <path>`        | Packages an existing host binary. Skips minify, the Go build, and frontend staging.       |
+
+Pass options through bun with `--`, for example
+`bun run build:unix -- --platform linux-arm64`.
+
+| Platform  | Output                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| Linux     | `dist/Label-Labs-<version>-linux-<x64 or arm64>.tar.gz`, with the binary, `libonnxruntime.so`, `install.sh`, a launcher, icons, and `INSTALL.txt`. |
+| macOS     | `dist/Label Labs.app` and `dist/Label-Labs-<version>-macos-arm64.zip`.                          |
+
+Linux needs GTK 4 and WebKitGTK 6.0 at runtime. Release binaries are built on
+Ubuntu 24.04, so they need glibc 2.39 or newer.
+
+macOS signing is optional:
+
+- Without `MACOS_SIGN_IDENTITY`, the app is ad-hoc signed. Apple Silicon needs
+  some signature, but other Macs show a Gatekeeper warning.
+- With `MACOS_SIGN_IDENTITY`, the app is signed with the hardened runtime.
+- With `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, and
+  `APPLE_APP_PASSWORD` all set, the zip is notarized and the app is stapled. The
+  script fails unless Apple reports the submission as accepted.
+
+## Windows output
+
+- `build/wails/labellabs-wails.exe` — the Wails host with the in-process Go service
+- `build/wails/Label-Labs-Setup.exe` — the NSIS installer
+
+The installer lets the user choose the install directory. Renderer assets
+are compiled into the Wails host, so the installed app does not ship a
+mutable `src/` directory. Wails still uses the Windows WebView2 runtime to
+render those embedded web assets.
+
+## Releases
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`. The tag must equal
+`v` plus the `package.json` version, because the binary is stamped from
+`package.json`. The Windows, Linux (x64 and arm64), and macOS (arm64) jobs each
+run lint, typecheck, format check, and tests before packaging. The publish job
+runs after all of them pass and creates a GitHub release with:
+
+- `Label-Labs-Setup-<version>.exe`: Windows online installer (WebView2 bootstrapper)
+- `Label-Labs-Setup-<version>-offline.exe`: Windows bundled WebView2 runtime and pt-converter
+- `Label-Labs-<version>-portable.zip`: Windows portable app, no installer (exe, Windows ML DLLs and license notices)
+- `Label-Labs-<version>-offline-portable.zip`: Windows portable app with the bundled WebView2 runtime and pt-converter (exe, Windows ML DLLs, license notices, `pt-converter.exe`, `webview2/`)
+- `Label-Labs-<version>.build.json`: Windows app, Go and Wails versions used for the build
+- `Label-Labs-<version>-linux-x64.tar.gz` and `Label-Labs-<version>-linux-arm64.tar.gz`
+- `Label-Labs-<version>-macos-arm64.zip`: signed and notarized when the Apple secrets are set
+- `SHA256SUMS.txt`
+
+The offline installer bundles the runner's installed Evergreen WebView2
+runtime. Tags containing `-` (for example `v1.1.0-rc.1`) become prereleases;
+re-running the workflow replaces the assets of an existing release.
+
+### Update source repository
+
+The in-app update check reads the latest release of the GitHub repository named
+by the `repository.url` field in `package.json`. The build scripts
+(`scripts/build-unix.sh` and `scripts/build-wails.ps1`) derive `owner/repo` from
+it and pass `-X main.releaseRepo=owner/repo` next to `-X main.version`. A plain
+`go build` or `wails3 dev` uses the default in
+`backend/cmd/labellabs-wails/main.go`, and a Bun test keeps that default equal
+to `package.json`. To move releases to another repository, edit
+`repository.url` and the `releaseRepo` default together. The check never
+queries a hardcoded repository and only opens `https://github.com/<owner>/<repo>/`
+links.

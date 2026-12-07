@@ -1,0 +1,49 @@
+---
+title: Classes
+description: Add, rename, recolor, and delete classes
+---
+
+# Classes
+
+Classes name the things you label. The order of the list is the YOLO class ID:
+the first class is 0, the next is 1, and so on. Classes are saved with the
+folder.
+
+<Frame>
+  <img src="/images/classes.png" alt="The Classes panel with several colored classes" />
+</Frame>
+
+## Add a class
+
+In the **Classes** panel, choose a color, type a name (up to 32 characters),
+and click the add button. Names must be unique.
+
+## Select a class
+
+Click a class, or press **1** to **9** to pick the class at that position.
+New boxes use the selected class.
+
+## Rename or recolor
+
+- Click the edit icon on a class to rename it. **Enter** saves, **Esc** cancels.
+- Click the color dot to pick a new color.
+
+## Delete a class
+
+Click the delete icon on a class and confirm.
+
+<Warning>
+Deleting a class removes every label that uses it from every `.txt` file in
+the folder. This cannot be undone.
+</Warning>
+
+Because the class ID is the list position, deleting a class shifts the
+classes above it down. The confirmation dialog has a checkbox, **Renumber the
+remaining classes and their labels**, which is on by default. It rewrites your
+label files so they keep matching the class list. Turn it off only if another
+tool already owns those IDs.
+
+## Filter by class
+
+The class filter button in the image list shows only images that contain the
+classes you pick.

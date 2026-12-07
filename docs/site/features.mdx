@@ -1,0 +1,98 @@
+---
+title: Features
+description: Full feature tour
+---
+
+# Features
+
+## Manual labeling
+
+Bounding box and pose keypoint tools with drag, resize, and undo.
+The canvas supports zoom, pan, and hit testing, all implemented in plain
+DOM + canvas with no framework.
+
+## AI auto-labeling
+
+Load a YOLO `.onnx` or `.pt` model (`.pt` needs Windows x64, Linux x64 or Apple Silicon) and auto-label a single image or an entire
+folder, with batch progress.
+
+- **CPU works out of the box.** The ONNX Runtime ships in the app package
+  beside the executable (Windows ML 2.5.96 on Windows). Nothing needs to be
+  downloaded for `.onnx` inference.
+- **GPU (Windows only).** DirectML is built in and works on any DirectX 12
+  GPU, including GTX 10/16 and RTX 20. On Windows 11 24H2+ the optional
+  Windows ML tier uses a hardware provider from the Microsoft Store (NVIDIA
+  TensorRT RTX on RTX 30xx+, AMD, Intel OpenVINO, Qualcomm QNN). Pick the
+  tier in Settings → AI acceleration. Linux and macOS run CPU inference only.
+- **Fallback is never fatal.** If the selected tier cannot create a session
+  (old driver, missing DLL, DX12 level too low), the backend loads on CPU
+  and reports why rather than failing the model load.
+
+See [AI inference](/ai-inference) for the full details.
+
+## Dataset export
+
+Produce a standard YOLO dataset layout:
+
+```
+<out>/
+  data.yaml
+  images/
+    train/
+    val/
+    test/   (optional)
+  labels/
+    train/
+    val/
+    test/   (optional)
+```
+
+Deterministic 90/10 split by default (Mulberry32 PRNG, seed 42); the val and
+test ratios are user-tunable. `upToName` narrows export to images up to and
+including the one you're currently on. Background images (empty `.txt`)
+are included — YOLO trains correctly on them.
+
+See [Dataset export](/dataset-export) for more.
+
+## Large folders
+
+Listing, thumbnailing, and image serving all happen in the Go backend, so
+opening a 10k-image folder never blocks the UI. Thumbnails are 160 px JPEGs
+generated with background CPU and IO priority on Windows and Linux; macOS
+currently uses normal worker priority.
+
+## Resource limits
+
+Settings → Resource limits throttles Label Labs so bulk jobs do not starve
+the rest of the machine. Changes apply live.
+
+- **CPU workers** — cap the background worker pools (0 = auto, 1 to your
+  logical CPU count).
+- **Memory limit** — soft limit on the Go heap, 512 MB to 1 TB (0 = none).
+  It also caps thumbnail warm-up workers. Native ONNX Runtime memory is not
+  covered.
+- **GPU device** — adapter index 0–15 for DirectML inference. Windows
+  only.
+
+Changing CPU workers or GPU device reloads the loaded model so the new
+setting takes effect. See [User data](/user-data) for where it is stored.
+
+## Class management
+
+Add, rename, reorder, and color-code classes. Reindexing a class updates
+every `.txt` in the folder in parallel.
+
+## Clear labels
+
+Wipe every `.txt` in a folder behind a native confirmation dialog.
+
+## Dark / light theme
+
+Toggle between dark and light UI.
+
+## Offline
+
+Manual labeling, export, and CPU inference with `.onnx` models work without
+a network connection. The Windows ML hardware tier needs a one-time
+Store install of its provider while connected; CPU and DirectML need no network. The `.pt` converter can be staged with the installer or
+downloaded on first use.

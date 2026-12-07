@@ -1,0 +1,47 @@
+---
+title: Commands
+description: Every bun run script
+---
+
+# Commands
+
+All scripts are run with `bun`, not `npm`.
+
+| Command | Purpose |
+|---|---|
+| `bun run init` | First-time setup: `bun install`, regenerate bindings, `go mod tidy`, then format and lint |
+| `bun run docs:dev` | Preview this docs site locally with Mintlify (`bunx mint dev`) |
+| `bun run docs:update` | Update the Mintlify CLI used for the docs site |
+| `bun run dev` | Build and launch the Wails app in dev mode (DevTools open, `--dev` flag); `src/` is bundled into `build/dev/src` and rebuilt on save, reload with Ctrl+R |
+| `bun run dev:frontend` | One-shot dev renderer build into `build/dev/src` (`--watch` keeps rebuilding) |
+| `bun run start` | Build and launch the Wails app in production mode |
+| `bun run build:wails` | Build the Wails host executable |
+| `bun run build:wails-installer` | Build the Wails NSIS installer; installs WebView2 at setup time only if the machine has none; includes a staged pt-converter if present |
+| `bun run build:wails-installer-offline` | Bundle WebView2 staged at `build/webview2` (~+400 MB) and download the verified pt-converter during the build |
+| `bun run build:unix` | Build and package the Linux (x64/arm64) or macOS (arm64) app through `scripts/build-unix.sh`, with ONNX Runtime 1.32.0 fetched by `scripts/fetch-ort.sh`; pass options after `--`, e.g. `-- --dry-run` |
+| `bun run test` | Run the frontend and Go suites in parallel (`test:web` + `test:go`) |
+| `bun run test:web` | Bun tests in `test/` for canvas geometry, tutorials, the Wails adapter contract, and JS core behavior |
+| `bun run test:go` | `go vet ./...` and `go test ./...` under `backend/`, including the e2e suite |
+| `bun run test:go:e2e` | Headless Go end-to-end suite alone |
+| `bun run typecheck` | `tsc --noEmit` over `src/` (strict) |
+| `bun run lint` | ESLint on the whole repo (`eslint .`) |
+| `bun run lint:fix` | ESLint with `--fix` |
+| `bun run format` | Format the repo with Prettier |
+| `bun run format:check` | Check formatting with Prettier |
+| `bun run bindings` | Regenerate the Wails bindings into `src/bindings/` |
+| `bun run minify` | Bundle and minify the renderer into `build/minified/src` (Bun.build + terser, cssnano, html-minifier-terser); works on Windows and Linux |
+
+## Verification
+
+Before declaring a task complete:
+
+- `bun run typecheck`, `bun run lint` and `bun run format:check`
+- `bun run test` for frontend and Go coverage
+- For UI/AI changes, also run `bun run dev` and exercise the feature manually
+
+On Linux, `bun run test` builds the GTK4-dependent desktop host only when the
+GTK 4 and WebKitGTK 6.0 development packages are installed. Without them, run
+`bun run test:web` and point the Go checks at the packages other than
+`backend/cmd/labellabs-wails`.
+
+`bun run build:wails` recompiles the in-process Go service after backend changes.

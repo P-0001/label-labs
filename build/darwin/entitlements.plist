@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!--
+      Hardened runtime needs no exceptions here: WKWebView runs its JIT in Apple's
+      own WebContent process, ONNX Runtime uses the CPU provider (no JIT), and
+      libonnxruntime.dylib is re-signed with the same identity as the app, so library
+      validation passes without com.apple.security.cs.disable-library-validation.
+    -->
+</dict>
+</plist>

@@ -1,0 +1,55 @@
+---
+title: Settings
+description: AI acceleration, resource limits, startup, and your data folder
+---
+
+# Settings
+
+Click the gear button in the top bar to open Settings.
+
+<Frame>
+  <img src="/images/settings.png" alt="The Settings dialog" />
+</Frame>
+
+## Your workspace
+
+Shows the app version, your platform, and your GPU. **Check for updates**
+looks for a newer release when you click it and offers the download for your
+platform. See [Updating Label Labs](/install#updating-label-labs).
+**Replay tutorial** runs the first-launch tour again.
+
+## AI acceleration
+
+Choose how models run on this device. The panel shows what is running now and
+the tiers available. GPU tiers are Windows only. See
+[AI auto-labeling](/ai-auto-labeling) and [AI inference](/ai-inference).
+
+## PyTorch converter
+
+Install the converter to use `.pt` models, or uninstall it to free disk space.
+ONNX models work without it. It is available on Windows x64, Linux x64 and
+macOS on Apple Silicon.
+
+## Resources
+
+Limit how much of your machine Label Labs uses. Click **Apply** to save.
+
+<Frame>
+  <img src="/images/settings-resources.png" alt="The Resources section with CPU workers, memory limit, and GPU device sliders" />
+</Frame>
+
+- **CPU workers.** Auto, or a fixed count for background jobs.
+- **Memory limit.** 0 means no limit. The minimum is 512 MB. It is a soft limit on the app's own memory and does not cover the AI runtime.
+- **GPU device.** The adapter number for DirectML, 0 to 15. Windows only.
+
+CPU and GPU changes apply to new jobs and the next model load.
+
+## Your activity
+
+Counts of images viewed, images labeled, labels made, images exported, and
+images auto-labeled.
+
+## Startup and diagnostics
+
+The **Startup** section has an autostart switch. Diagnostics has a button that
+opens your data folder, where logs and caches live. See [User data](/user-data).

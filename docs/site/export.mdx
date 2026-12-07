@@ -1,0 +1,67 @@
+---
+title: Export a dataset
+description: Export labeled images as a train, validation, and test YOLO dataset
+---
+
+# Export a dataset
+
+Export writes a standard YOLO dataset you can hand to a trainer.
+
+<Frame>
+  <img src="/images/export-dialog.png" alt="The Export YOLO Dataset dialog with output folder, image format, and split options" />
+</Frame>
+
+<Steps>
+  <Step title="Open the dialog">
+    Press **Ctrl+E**, or choose **Project tools** then **Export dataset**.
+    <Frame>
+      <img src="/images/project-tools.png" alt="The Project tools menu with Auto label, Export dataset, and Clear all labels" />
+    </Frame>
+  </Step>
+  <Step title="Choose an output folder">
+    Click **Browse** and pick where the dataset goes. Use an empty folder.
+    Export refuses a folder that already holds an exported dataset.
+  </Step>
+  <Step title="Choose images">
+    Pick **All images in the folder** or **Up to the current image**.
+  </Step>
+  <Step title="Set image options">
+    - **Image format:** keep original files, JPEG, or PNG.
+    - **Maximum image edge (px):** 0 keeps the original size. Smaller images are never enlarged.
+    - **JPEG quality:** 1 to 100, default 90.
+  </Step>
+  <Step title="Set the split">
+    - **Validation split:** default 10%.
+    - **Test split:** default 0%.
+    - **Split seed:** default 42. The same seed and images give the same split.
+    - **Include untouched images as background:** off by default.
+  </Step>
+  <Step title="Export">
+    Review the preview, then click **Export**. A progress bar shows the copy.
+  </Step>
+</Steps>
+
+Labeled images and images with an empty label file (the **Viewed** filter) are included by default. Untouched images are added
+only if you tick the background option.
+
+## Output
+
+```
+<out>/
+  data.yaml
+  images/
+    train/
+    val/
+    test/   (when a test split is set)
+  labels/
+    train/
+    val/
+    test/
+```
+
+`data.yaml` lists your class names and paths. A 0% validation split points
+`val:` at the training images. Images that share a file name are renamed so
+nothing is overwritten.
+
+For the details behind these rules, see [Dataset export](/dataset-export) and
+[Label format](/label-format).

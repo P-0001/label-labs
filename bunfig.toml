@@ -1,0 +1,3 @@
+[run]
+# Run tooling with Bun even when its executable has a Node.js shebang.
+bun = true

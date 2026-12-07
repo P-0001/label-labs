@@ -1,0 +1,19 @@
+Label Labs @VERSION@ (Linux @ARCH@)
+
+Run in place:
+  ./label-labs
+
+Install for the current user (adds a launcher and icons under ~/.local):
+  ./install.sh
+  sudo PREFIX=/usr/local ./install.sh     # system-wide
+
+Keep libonnxruntime.so next to the label-labs binary; it is loaded at start-up
+for AI auto-labeling. Set LL_ORT_LIBRARY=/path/to/libonnxruntime.so to override.
+
+Runtime dependencies (Wails v3 uses GTK 4 and WebKitGTK 6.0):
+  Debian/Ubuntu 24.04+  sudo apt install libgtk-4-1 libwebkitgtk-6.0-4 xdg-utils
+  Fedora                sudo dnf install gtk4 webkitgtk6.0 xdg-utils
+  Arch                  sudo pacman -S gtk4 webkitgtk-6.0 xdg-utils
+
+The binary is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
+User data lives in ~/.config/Label Labs.

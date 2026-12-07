@@ -1,0 +1,72 @@
+---
+title: Development Setup
+description: Prerequisites, building from source, and running in dev mode
+---
+
+# Development Setup
+
+This page is for contributors who build Label Labs from source. To use the app, see [Install](/install).
+
+## Prerequisites
+
+- **[Bun](https://bun.sh)** 1.4+ (runs the frontend tooling and tests; Node.js is not required)
+- **Go** 1.26.5 (the version in `backend/go.mod`; Windows builds use `CGO_ENABLED=0`, Linux and macOS GUI builds use `CGO_ENABLED=1`)
+- **Desktop platform:** one of the following.
+  - **Windows x64:** WebView2 Runtime and Windows PowerShell 5.1.
+  - **Linux x64 or arm64:** GTK 4 and WebKitGTK 6.0 development packages, plus `pkg-config`.
+  - **macOS on Apple Silicon:** Xcode Command Line Tools. Intel Macs are not supported.
+
+`.pt` checkpoints are converted locally after a trusted-source warning, on
+Windows x64, Linux x64 and macOS on Apple Silicon. Converted `.onnx` files are
+stored under the app's user-data `models/` folder. Linux arm64 accepts `.onnx`
+models only.
+
+## First run
+
+```powershell
+# 1. Install dependencies
+bun install
+
+# 2. Launch the Wails app in dev mode (opens with DevTools)
+bun run dev
+```
+
+`bun run dev` compiles the Wails host with the Go service in-process.
+
+## Linux and macOS
+
+```sh
+bun install --frozen-lockfile
+bun run build:unix
+```
+
+`bun run build:unix` builds the host, fetches the pinned ONNX Runtime 1.32.0
+library, and packages the app into `dist/`. See [Building](/building) for the
+output files and macOS signing. The `bun run dev` and `bun run start` steps
+above are the Windows workflow.
+
+On Linux and macOS the app has a **File** and **Help** menu bar. macOS also has
+the standard app menu (Cmd+Q) and Edit menu. Windows has no menu bar, so
+menu-only accelerators such as Ctrl+O do not exist there.
+
+## Production mode
+
+To launch the Wails app in production mode (no DevTools, no `--dev` flag):
+
+```powershell
+bun run start
+```
+
+## Verifying changes
+
+| Scope | Command |
+|---|---|
+| Frontend types | `bun run typecheck` |
+| Frontend lint and formatting | `bun run lint` and `bun run format:check` |
+| Frontend and Go tests | `bun run test` |
+| Backend alone | `cd backend && go vet ./... && go test ./...` |
+| UI / AI behavior | `bun run test`, then `bun run dev` and exercise manually |
+
+Linux developers can run frontend tooling and Go package checks. Exclude
+`backend/cmd/labellabs-wails` unless the GTK 4 and WebKitGTK 6.0 development
+packages are installed. On Linux, use `bun run test:web` instead of `bun run test`.

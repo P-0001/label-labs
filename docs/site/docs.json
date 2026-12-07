@@ -1,0 +1,36 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "Label Labs",
+  "theme": "mint",
+  "colors": {
+    "primary": "#2563EB"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": ["index", "install", "quickstart"]
+      },
+      {
+        "group": "Using Label Labs",
+        "pages": [
+          "open-folder",
+          "labeling",
+          "classes",
+          "keyboard-shortcuts",
+          "ai-auto-labeling",
+          "export",
+          "settings"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": ["features", "label-format", "dataset-export", "ai-inference", "user-data"]
+      },
+      {
+        "group": "Development",
+        "pages": ["development-setup", "commands", "architecture", "building"]
+      }
+    ]
+  }
+}

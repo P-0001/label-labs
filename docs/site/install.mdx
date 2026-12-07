@@ -1,0 +1,157 @@
+---
+title: Install
+description: Download Label Labs, install it on your platform, and verify the download
+---
+
+# Install
+
+Download the latest build from the
+[GitHub releases page](https://github.com/P-0001/label-labs/releases/latest).
+Pick the file for your platform.
+
+| Platform | File |
+|---|---|
+| Windows x64 installer | `Label-Labs-Setup-<version>.exe` |
+| Windows x64 installer, offline | `Label-Labs-Setup-<version>-offline.exe` |
+| Windows x64 portable | `Label-Labs-<version>-portable.zip` |
+| Windows x64 portable, offline | `Label-Labs-<version>-offline-portable.zip` |
+| Linux x64 | `Label-Labs-<version>-linux-x64.tar.gz` |
+| Linux arm64 | `Label-Labs-<version>-linux-arm64.tar.gz` |
+| macOS Apple Silicon | `Label-Labs-<version>-macos-arm64.zip` |
+
+<Tabs>
+  <Tab title="Windows">
+    ### Installer
+
+    1. Run `Label-Labs-Setup-<version>.exe`.
+    2. Choose an install folder when asked, and finish setup.
+    3. Start Label Labs from the Start menu or the install folder.
+
+    The app needs the Microsoft WebView2 Runtime. The standard installer
+    checks for it and installs it during setup if it is missing, so that step
+    needs an internet connection. If the install fails, setup warns you and
+    the app will not start until you install WebView2 yourself.
+
+    The **offline** installer bundles the WebView2 runtime and the PyTorch
+    converter, so setup works without a connection. It is roughly 400 MB
+    larger.
+
+    ### Portable
+
+    Unzip `Label-Labs-<version>-portable.zip` anywhere and run the exe inside.
+    Nothing is installed. The portable build uses the WebView2 Runtime already
+    on your PC. The offline portable ZIP includes its own copy.
+  </Tab>
+  <Tab title="Linux">
+    1. Extract the archive for your CPU:
+
+       ```sh
+       tar xzf Label-Labs-<version>-linux-x64.tar.gz
+       ```
+
+    2. Run it in place, or install it for your user:
+
+       ```sh
+       ./label-labs
+       ./install.sh
+       ```
+
+       `install.sh` adds a launcher and icons under `~/.local`. For a
+       system-wide install, run `sudo PREFIX=/usr/local ./install.sh`.
+
+    Keep `libonnxruntime.so` next to the `label-labs` binary. The app loads it
+    for AI auto-labeling.
+
+    **Requirements.** The app uses GTK 4 and WebKitGTK 6.0. The binary is
+    built on Ubuntu 24.04 and needs glibc 2.39 or newer.
+
+    ```sh
+    # Debian / Ubuntu 24.04+
+    sudo apt install libgtk-4-1 libwebkitgtk-6.0-4 xdg-utils
+    # Fedora
+    sudo dnf install gtk4 webkitgtk6.0 xdg-utils
+    # Arch
+    sudo pacman -S gtk4 webkitgtk-6.0 xdg-utils
+    ```
+
+    On Linux a **File** and **Help** menu bar sits above the window.
+    **File** then **Open Folder…** (**Ctrl+O**) opens a folder.
+  </Tab>
+  <Tab title="macOS">
+    1. Unzip `Label-Labs-<version>-macos-arm64.zip`.
+    2. Move `Label Labs.app` to your Applications folder.
+    3. Open it.
+
+    <Warning>
+    Release builds are signed and notarized only when the maintainers' Apple
+    credentials are set at build time. Otherwise the app is ad-hoc signed,
+    and macOS Gatekeeper shows a warning on first launch. If you see it,
+    approve the app in System Settings under Privacy & Security.
+    </Warning>
+
+    Only Apple Silicon Macs are supported.
+  </Tab>
+</Tabs>
+
+## Verify your download
+
+Each release includes `SHA256SUMS.txt`. Download it next to your file, then
+compare hashes.
+
+<Tabs>
+  <Tab title="Windows">
+    ```powershell
+    Get-FileHash .\Label-Labs-Setup-<version>.exe -Algorithm SHA256
+    Select-String "Label-Labs-Setup-<version>.exe" .\SHA256SUMS.txt
+    ```
+  </Tab>
+  <Tab title="Linux">
+    ```sh
+    sha256sum -c --ignore-missing SHA256SUMS.txt
+    ```
+  </Tab>
+  <Tab title="macOS">
+    ```sh
+    shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+    ```
+  </Tab>
+</Tabs>
+
+The two hashes must match. If they do not, download the file again.
+
+## First launch
+
+<Frame>
+  <img src="/images/welcome.png" alt="The Label Labs welcome screen before a folder is opened" />
+</Frame>
+
+On first launch Label Labs shows a short tutorial. You can skip it and replay
+it later from [Settings](/settings). Continue with the [Quickstart](/quickstart).
+
+## Updating Label Labs
+
+Label Labs never checks for updates on its own. To check, open
+[Settings](/settings), then **Your workspace**, and click **Check for updates**.
+
+- The panel shows the installed version first.
+- If a newer release exists, it shows the new version, the release notes, and
+  the official download for your platform: the Windows online installer, the
+  Linux x64 or arm64 archive, or the macOS Apple Silicon archive. If no file
+  matches your platform, it links to the release page instead.
+- If you are current, it says so. If the check fails, for example because you
+  are offline, it shows a message and a **Retry** button.
+
+**Download** opens the file in your web browser. Label Labs does not download
+or install anything itself. Run the installer or extract the archive the same
+way as a fresh install, as described above. Your labels and settings are kept.
+**View release** opens the release page on GitHub.
+
+The check needs an internet connection. Labeling, export, and local inference
+work offline whether or not the check succeeds. You can always download any
+release manually from the
+[GitHub Releases page](https://github.com/P-0001/label-labs/releases).
+
+## Where your data lives
+
+Label Labs saves labels next to your images. App settings, caches, and logs go
+in a per-user folder. See [User data](/user-data).

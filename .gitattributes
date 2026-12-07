@@ -1,0 +1,12 @@
+# Check out text files with LF on every platform. .prettierrc sets
+# "endOfLine": "lf", so a Windows checkout with core.autocrlf=true would
+# otherwise fail `bun run format:check` on every file.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.exe binary
+*.onnx binary

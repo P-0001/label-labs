@@ -1,0 +1,49 @@
+---
+title: Dataset Export
+description: YOLO dataset export and the train/val/test split
+---
+
+# Dataset Export
+
+`internal/export` writes the standard YOLO layout:
+
+```
+<out>/
+  data.yaml
+  images/
+    train/
+    val/
+    test/   (optional)
+  labels/
+    train/
+    val/
+    test/   (optional)
+```
+
+## Train / val / test split
+
+- **Deterministic 90/10 split by default** (Mulberry32 PRNG, seed 42)
+- The validation and test ratios are user-tunable
+- A zero validation split points `val:` at the training images in `data.yaml`
+- `upToName` narrows export to images up to and including the one you're
+  currently on
+- **Background images (empty `.txt`) are included** — YOLO trains correctly
+  on them
+
+## Filename and YAML handling
+
+- Images sharing a stem (`frame.jpg` + `frame.png`) are disambiguated across
+  every split (`frame.jpg`, `frame_2.png`) instead of overwriting one label
+  file. Stems are compared case-insensitively, so the output is also safe on
+  Windows.
+- `data.yaml` writes `path:` and class names as JSON strings, which are valid
+  YAML scalars. Class names containing apostrophes, quotes or newlines are
+  preserved.
+
+## Parallel export
+
+The export copy phase runs on `internal/parallel`'s bounded pool
+(`parallel.Each`, `parallel.Workers()` = NumCPU capped at 8) rather than a
+sequential loop. Each image has its own `.txt` and `.ll_meta` — nothing to
+serialize on — and the work is latency-bound, which is what made the old
+sequential build stall for minutes on network dataset drives.

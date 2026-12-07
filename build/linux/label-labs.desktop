@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Label Labs
+GenericName=Image Labeling Tool
+Comment=Local-first YOLO image labeling
+Exec=label-labs
+Icon=label-labs
+Terminal=false
+Categories=Graphics;
+Keywords=YOLO;label;dataset;

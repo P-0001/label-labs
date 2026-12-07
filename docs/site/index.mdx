@@ -1,0 +1,40 @@
+---
+title: Introduction
+description: Local-first YOLO image labeling for Windows, Linux, and macOS
+---
+
+# Label Labs
+
+Label Labs is a desktop app for labeling images and exporting them as YOLO
+training datasets. Draw bounding boxes and pose keypoints, let a YOLO model
+label images for you, and export a dataset that is ready to train.
+
+<Frame>
+  <img src="/images/app-overview.png" alt="Label Labs with a folder open, showing the image list, the canvas with boxes, and the class list" />
+</Frame>
+
+Everything runs on your machine. Labeling, export, and inference with a local
+`.onnx` model work without a network connection. Your images are never
+uploaded.
+
+<Note>
+Label Labs runs on Windows x64, Linux x64 and arm64, and macOS on Apple
+Silicon. Intel Macs are not supported. Converting `.pt` models works
+everywhere except Linux arm64.
+</Note>
+
+## What you can do
+
+- **Label by hand.** Draw boxes and pose keypoints on a zoomable canvas, with undo and keyboard shortcuts.
+- **Label with a model.** Run a YOLO `.onnx` or `.pt` model on one image or a whole folder. See [AI auto-labeling](/ai-auto-labeling).
+- **Manage classes.** Add, rename, recolor, and delete classes. See [Classes](/classes).
+- **Export a dataset.** Get `data.yaml` plus train, validation, and test folders. See [Export a dataset](/export).
+- **Work on big folders.** Thumbnails and image loading happen in the background, so large folders stay responsive.
+
+## Where to go next
+
+1. [Install](/install) Label Labs on your platform.
+2. Follow the [Quickstart](/quickstart) to label and export your first images.
+3. Read the usage guides: [Open a folder](/open-folder), [Label images](/labeling), [Keyboard shortcuts](/keyboard-shortcuts), and [Settings](/settings).
+
+Building from source or contributing? See [Development setup](/development-setup).

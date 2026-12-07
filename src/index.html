@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: http://127.0.0.1:* http://wails.localhost; connect-src http://127.0.0.1:* http://wails.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';"
+    />
+    <title>Label Labs</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <svg class="icon-definitions" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24">
+          <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"></path>
+        </symbol>
+        <symbol id="icon-edit" viewBox="0 0 24 24">
+          <path d="m16 3 5 5M4 20l4-1L21 6a2.1 2.1 0 0 0-3-3L5 16z"></path>
+        </symbol>
+        <symbol id="icon-folder" viewBox="0 0 24 24">
+          <path
+            d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"
+          ></path>
+          <path d="M3 9h18"></path>
+        </symbol>
+        <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+        <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"></path></symbol>
+        <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"></path></symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <path d="m16 16 4 4"></path>
+        </symbol>
+        <symbol id="icon-filter" viewBox="0 0 24 24">
+          <path d="M4 6h16M7 12h10m-7 6h4"></path>
+        </symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24">
+          <path
+            d="m9.5 3-.7 2.3-2.3 1L4 5.8 2 9.2l1.8 1.7v2.2L2 14.8l2 3.4 2.5-.5 2.3 1 .7 2.3h5l.7-2.3 2.3-1 2.5.5 2-3.4-1.8-1.7v-2.2L22 9.2l-2-3.4-2.5.5-2.3-1-.7-2.3z"
+          ></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
+        <symbol id="icon-box" viewBox="0 0 24 24">
+          <rect x="5" y="5" width="14" height="14" rx="2"></rect>
+          <path d="M3 3h4M3 3v4m14-4h4v4M3 17v4h4m10 0h4v-4"></path>
+        </symbol>
+        <symbol id="icon-pose" viewBox="0 0 24 24">
+          <circle cx="12" cy="4" r="2"></circle>
+          <path d="m5 10 7-2 7 2m-7-2v7m0 0-5 6m5-6 5 6"></path>
+        </symbol>
+        <symbol id="icon-hand" viewBox="0 0 24 24">
+          <path
+            d="M8 13V6a2 2 0 0 1 4 0v6-8a2 2 0 0 1 4 0v8-6a2 2 0 0 1 4 0v9c0 4-3 7-7 7-2 0-4-1-5-3l-4-5a2 2 0 0 1 3-3l1 2Z"
+          ></path>
+        </symbol>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24">
+          <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"></path>
+          <path d="M20 2v4m-2-2h4"></path>
+        </symbol>
+        <symbol id="icon-file-plus" viewBox="0 0 24 24">
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v6m-3-3h6"
+          ></path>
+        </symbol>
+        <symbol id="icon-download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"></path>
+        </symbol>
+        <symbol id="icon-model" viewBox="0 0 24 24">
+          <path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5m-9 5v9m-5-17 10 6"></path>
+        </symbol>
+        <symbol id="icon-fit" viewBox="0 0 24 24">
+          <path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"></path>
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+        <symbol id="icon-restore" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+        </symbol>
+        <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"></path></symbol>
+        <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+        <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+          <path d="M4 12h16m-6-6 6 6-6 6"></path>
+        </symbol>
+        <symbol id="icon-help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4m0 4h.01"></path>
+        </symbol>
+        <symbol id="icon-alert" viewBox="0 0 24 24">
+          <path d="m12 3 10 18H2zM12 9v5m0 3h.01"></path>
+        </symbol>
+        <symbol id="icon-keyboard" viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="3"></rect>
+          <path
+            d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 15h10"
+          ></path>
+        </symbol>
+        <symbol id="icon-tools" viewBox="0 0 24 24">
+          <path d="M14 6a5 5 0 0 0-6 6l-5 5a2.8 2.8 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-4-4z"></path>
+        </symbol>
+      </defs>
+    </svg>
+    <div id="titlebar">
+      <span class="titlebar-brand"
+        ><svg
+          width="18"
+          height="18"
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 512 512"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="brand-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#001845"></stop>
+              <stop offset="100%" stop-color="#001233"></stop>
+            </linearGradient>
+            <linearGradient id="brand-tag" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0466c8"></stop>
+              <stop offset="100%" stop-color="#023e7d"></stop>
+            </linearGradient>
+            <filter id="brand-shadow" x="-10%" y="-10%" width="130%" height="130%">
+              <fedropshadow
+                dx="0"
+                dy="6"
+                stdDeviation="12"
+                flood-color="#000000"
+                flood-opacity="0.4"
+              ></fedropshadow>
+            </filter>
+          </defs>
+          <rect width="512" height="512" rx="96" ry="96" fill="url(#brand-bg)"></rect>
+          <g filter="url(#brand-shadow)">
+            <path
+              d="M 160 120 L 372 120 Q 392 120 392 140 L 392 372 Q 392 392 372 392 L 160 392 Q 140 392 140 372 L 140 200 L 100 160 Q 88 148 100 136 L 136 100 Q 148 88 160 100 Z"
+              fill="url(#brand-tag)"
+              stroke="#0466c8"
+              stroke-width="3"
+            ></path>
+            <circle cx="146" cy="146" r="18" fill="#001233"></circle>
+            <circle cx="146" cy="146" r="12" fill="url(#brand-bg)"></circle>
+          </g>
+          <text
+            x="266"
+            y="270"
+            font-family="Arial, Helvetica, sans-serif"
+            font-size="140"
+            font-weight="900"
+            fill="#FFFFFF"
+            text-anchor="middle"
+            dominant-baseline="middle"
+            letter-spacing="-8"
+          >
+            LL
+          </text></svg
+        ><span class="titlebar-name">Label Labs</span></span
+      >
+      <div class="titlebar-controls" role="group" aria-label="Window controls">
+        <button
+          type="button"
+          class="traffic-btn btn-min"
+          id="win-min"
+          title="Minimize"
+          aria-label="Minimize"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-minus"></use>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="traffic-btn btn-max"
+          id="win-max"
+          title="Maximize"
+          aria-label="Maximize"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-plus"></use>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="traffic-btn btn-close"
+          id="win-close"
+          title="Close"
+          aria-label="Close"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-close"></use>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <header id="topbar">
+      <!-- ambient glows -->
+
+      <!-- Brand -->
+      <!-- Actions -->
+      <div class="open-folder-group">
+        <button class="tb-btn dark" id="open-folder-btn" type="button">
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-folder"></use>
+          </svg>
+          Open folder
+        </button>
+        <button
+          class="tb-btn dark recent-toggle"
+          id="recent-folders-toggle"
+          title="Recent folders"
+          aria-label="Recent folders"
+          type="button"
+        >
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-chevron-down"></use>
+          </svg>
+        </button>
+        <div class="recent-folders-menu" id="recent-folders-menu"></div>
+      </div>
+
+      <div class="tool-group" id="tool-toolbar" aria-label="Label tools">
+        <button class="tool-btn active" data-tool="bbox" title="BBox (B)" type="button">
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-box"></use></svg
+          >BBox
+        </button>
+        <button class="tool-btn" data-tool="pose" title="Pose (P)" type="button">
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-pose"></use></svg
+          >Pose
+        </button>
+        <button class="tool-btn" data-tool="pan" title="Pan (M)" type="button">
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-hand"></use></svg
+          >Pan
+        </button>
+      </div>
+
+      <div class="project-tools" id="project-tools">
+        <button class="pt-trigger" id="project-tools-btn" disabled="" type="button">
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-tools"></use></svg
+          >Project tools <span class="pt-badge hidden" id="pt-badge">0</span
+          ><span class="pt-caret"
+            ><svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-chevron-down"></use></svg
+          ></span>
+        </button>
+        <div class="pt-menu" id="project-tools-menu">
+          <div class="pt-group">Label</div>
+          <button class="pt-item primary" id="auto-label-btn" disabled="" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-sparkles"></use>
+            </svg>
+            <span class="pt-item-text"
+              ><span class="pt-item-title">Auto label…</span
+              ><span class="pt-item-sub" id="pt-auto-sub">YOLO model</span></span
+            >
+          </button>
+          <div class="pt-group">Output</div>
+          <button class="pt-item" id="export-btn" disabled="" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-download"></use>
+            </svg>
+            <span class="pt-item-text"
+              ><span class="pt-item-title">Export dataset…</span
+              ><span class="pt-item-sub">YOLO folders · train / val split</span></span
+            ><span class="pt-item-kbd">Ctrl E</span>
+          </button>
+          <div class="pt-sep"></div>
+          <button class="pt-item danger" id="clear-labels-btn" disabled="" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-trash"></use>
+            </svg>
+            <span class="pt-item-text"
+              ><span class="pt-item-title">Clear all labels</span
+              ><span class="pt-item-sub" id="pt-clear-sub"
+                >Deletes every .txt in this folder</span
+              ></span
+            >
+          </button>
+        </div>
+      </div>
+
+      <!-- Right side -->
+      <div class="topbar-right">
+        <button
+          class="icon-btn"
+          id="settings-btn"
+          title="Settings"
+          aria-label="Settings"
+          type="button"
+        >
+          <svg
+            class="ui-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-settings"></use>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="main-layout">
+      <!-- LEFT: Image List -->
+      <aside id="image-panel" class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Images</span>
+          <span class="panel-sub" id="dataset-name"></span>
+          <span class="panel-count gradient-badge" id="image-count">0</span>
+        </div>
+        <div class="img-progress">
+          <div class="img-progress-row">
+            <span><strong id="prog-labelled">0</strong> labeled</span
+            ><span class="img-progress-pct" id="prog-pct">0%</span>
+          </div>
+          <div class="img-progress-track"><div class="img-progress-fill" id="prog-fill"></div></div>
+        </div>
+        <div class="panel-search">
+          <svg
+            class="ui-icon panel-search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <use href="#icon-search"></use>
+          </svg>
+          <input type="text" id="image-search" placeholder="Search..." aria-label="Search images" />
+        </div>
+        <div class="img-filter-bar">
+          <div class="img-filter-tabs" id="img-filter-tabs">
+            <button class="img-filter-tab active" data-filter="all" type="button">
+              All <span class="ift-count" id="ift-count-all">0</span>
+            </button>
+            <button class="img-filter-tab" data-filter="labeled" type="button">
+              Labeled
+              <span class="ift-count" id="ift-count-labeled">0</span>
+            </button>
+            <button class="img-filter-tab" data-filter="background" type="button">
+              Viewed
+              <span class="ift-count" id="ift-count-background">0</span>
+            </button>
+            <button class="img-filter-tab" data-filter="unlabeled" type="button">
+              Unlabeled
+              <span class="ift-count" id="ift-count-unlabeled">0</span>
+            </button>
+          </div>
+          <div class="img-classfilter">
+            <button
+              class="img-classfilter-btn"
+              id="img-classfilter-btn"
+              type="button"
+              title="Filter by class"
+              aria-label="Filter by class"
+            >
+              <svg
+                class="ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-filter"></use>
+              </svg>
+              <span class="icf-badge hidden" id="img-classfilter-badge">0</span>
+              <span class="icf-caret"
+                ><svg
+                  class="ui-icon"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#icon-chevron-down"></use></svg
+              ></span>
+            </button>
+            <div class="img-classfilter-menu hidden" id="img-classfilter-menu">
+              <div class="icf-list" id="img-classfilter-list"></div>
+              <div class="icf-actions">
+                <button class="tb-btn glass sm" id="img-classfilter-clear" type="button">
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="image-list" class="image-list">
+          <div class="empty-state">No folder opened</div>
+        </div>
+        <div class="nav-bar">
+          <button class="nav-btn" id="prev-btn" disabled="" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-chevron-left"></use>
+            </svg>
+            Prev
+          </button>
+          <span id="nav-indicator">
+            <input
+              id="nav-goto"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              aria-label="Go to image number"
+              disabled
+            />
+            <span id="nav-total">—</span>
+          </span>
+          <button class="nav-btn" id="next-btn" disabled="" type="button">
+            Next
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-chevron-right"></use>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- CENTER: Canvas -->
+      <main id="canvas-area">
+        <!-- Floating zoom controls -->
+        <div id="zoom-controls" style="display: none">
+          <button class="zoom-btn" id="zoom-fit-btn" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-fit"></use>
+            </svg>
+            Fit
+          </button>
+          <button class="zoom-btn icon" id="zoom-out-btn" title="Zoom out" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-minus"></use>
+            </svg>
+          </button>
+          <input
+            class="zoom-display"
+            id="zoom-display"
+            type="number"
+            min="5"
+            max="2000"
+            step="1"
+            value="100"
+            aria-label="Zoom percentage"
+          />
+          <button class="zoom-btn icon" id="zoom-in-btn" title="Zoom in" type="button">
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-plus"></use>
+            </svg>
+          </button>
+        </div>
+
+        <div id="canvas-wrap" style="--custom-contextmenu: canvas-menu">
+          <canvas id="main-canvas"></canvas>
+        </div>
+
+        <!-- Auto-saved indicator -->
+        <div id="saved-indicator" class="saved-indicator" style="display: none">
+          <span class="saved-dot"></span>
+          <span class="saved-text">Auto-saved</span>
+          <span class="saved-sep">·</span>
+          <span class="saved-file" id="saved-file"></span>
+        </div>
+      </main>
+
+      <!-- RIGHT: Classes + Labels -->
+      <aside id="right-panel" class="panel">
+        <!-- Classes section -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Classes</span>
+            <span class="panel-count" id="classes-count">0</span>
+          </div>
+          <div id="class-list" class="class-list"></div>
+          <div class="add-class-form">
+            <input
+              type="color"
+              id="new-class-color"
+              value="#C44CD9"
+              class="color-pick"
+              aria-label="New class color"
+            />
+            <input
+              type="text"
+              id="new-class-input"
+              placeholder="New class..."
+              maxlength="32"
+              aria-label="New class name"
+            />
+            <button class="tb-btn dark sm" id="add-class-btn" aria-label="Add class" type="button">
+              <svg
+                class="ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-plus"></use>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Labels section -->
+        <div class="panel-section flex-grow">
+          <div class="panel-header">
+            <span class="panel-title">Labels</span>
+            <span class="panel-count" id="label-count">0 items</span>
+          </div>
+          <div id="label-list" class="label-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer id="status-bar">
+      <span id="st-file">No file</span>
+      <span class="st-sep">·</span>
+      <span id="st-size">—</span>
+      <span class="st-sep">·</span>
+      <span id="st-pos">x 0, y 0</span>
+      <span class="st-sep">·</span>
+      <span id="st-labels">0 labels</span>
+      <!-- Folder-loading indicator. Lives in the status bar rather than a
+           full-screen overlay so the rest of the app stays usable while a big
+           folder is read. -->
+      <span id="st-loading" class="st-loading hidden">
+        <span class="st-spinner"></span>
+        <span id="st-loading-text">Loading project…</span>
+        <span class="st-progress"><span id="st-loading-fill"></span></span>
+      </span>
+      <span class="status-actions">
+        <button class="st-shortcuts" id="st-shortcuts" type="button">Shortcuts <kbd>?</kbd></button>
+        <span class="st-sep">·</span>
+        <span id="st-version" class="st-version">v—</span>
+      </span>
+    </footer>
+
+    <!-- Auto Label Modal -->
+    <div
+      id="auto-label-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auto-label-title"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="auto-label-title"
+            ><svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-sparkles"></use></svg
+            >Auto Labeling</span
+          >
+        </div>
+        <div class="modal-body">
+          <div class="info-banner">
+            <span class="info-dot"></span>
+            Runs your YOLO model locally. No internet, no uploads.
+          </div>
+
+          <label class="form-label">YOLO Model (.pt or .onnx)</label>
+          <div class="file-input-wrap">
+            <button class="tb-btn glass full" id="model-browse-btn" type="button">
+              <svg
+                class="ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-model"></use>
+              </svg>
+              <span id="model-name-display">Choose .pt / .onnx file</span>
+            </button>
+          </div>
+          <div id="model-status" class="model-status" style="display: none"></div>
+          <div id="recent-models" class="recent-models" style="display: none">
+            <div class="recent-models-title">Recent models</div>
+            <div id="recent-models-list"></div>
+          </div>
+
+          <label class="form-label">Confidence threshold</label>
+          <div class="slider-row">
+            <input
+              type="range"
+              id="confidence-slider"
+              min="0.05"
+              max="0.95"
+              step="0.05"
+              value="0.25"
+            />
+            <span id="confidence-value">0.25</span>
+          </div>
+
+          <label class="form-label">Mode</label>
+          <div class="radio-group">
+            <label class="radio-opt">
+              <input type="radio" name="ai-mode" value="current" checked="" />
+              <span>Current image only</span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="ai-mode" value="all" />
+              <span>All unlabeled images</span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="ai-mode" value="all-force" />
+              <span>All images (relabel)</span>
+            </label>
+          </div>
+
+          <!-- Advanced: map the model's classes → this project's classes -->
+          <button
+            type="button"
+            class="tb-btn glass full"
+            id="ai-advanced-toggle"
+            style="margin-top: 8px"
+          >
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-chevron-down"></use></svg
+            >Advanced — class mapping
+          </button>
+          <div id="ai-advanced" style="display: none; margin-top: 10px">
+            <p class="hint" style="margin: 0 0 8px">
+              Map each class your model outputs to a class in this project. Detections of a model
+              class are imported as the chosen project class (e.g. a single-class model that outputs
+              <code>0</code> can be saved as your project's class&nbsp;1).
+            </p>
+            <div id="ai-classmap"></div>
+            <div id="ai-classmap-empty" class="hint" style="display: none">
+              Load a model first, and make sure your project has classes.
+            </div>
+          </div>
+
+          <div id="ai-progress-area" style="display: none">
+            <div class="progress-bar">
+              <div class="progress-fill" id="ai-progress-fill"></div>
+            </div>
+            <p id="ai-progress-text">Processing...</p>
+          </div>
+
+          <div id="ai-result-box" style="display: none"></div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="tb-btn glass danger"
+            id="auto-label-reset-btn"
+            style="margin-right: auto"
+            type="button"
+          >
+            Reset AI install
+          </button>
+          <button class="tb-btn glass" data-close="auto-label-modal" type="button">Cancel</button>
+          <button class="tb-btn gradient" id="ai-run-btn" disabled="" type="button">Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Dataset Modal -->
+    <div
+      id="export-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="export-title"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="export-title"
+            ><svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-download"></use></svg
+            >Export YOLO Dataset</span
+          >
+        </div>
+        <div class="modal-body">
+          <label class="form-label">Output folder path</label>
+          <div class="path-row">
+            <input
+              type="text"
+              id="export-path"
+              class="form-input"
+              placeholder="e.g. C:\Users\you\Desktop\my-dataset"
+              readonly=""
+            />
+            <button class="tb-btn glass" id="export-browse-btn" type="button">Browse</button>
+          </div>
+
+          <label class="form-label">Images to export</label>
+          <div class="radio-group" id="export-range-group">
+            <label class="radio-opt">
+              <input type="radio" name="export-range" value="all" checked="" />
+              <span id="export-range-all-label">All images in the folder</span>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="export-range" value="upto" />
+              <span id="export-range-upto-label">Up to the current image</span>
+            </label>
+          </div>
+
+          <div class="export-options-grid" id="export-options">
+            <div>
+              <label class="form-label" for="export-image-format">Image format</label>
+              <select class="form-input" id="export-image-format">
+                <option value="original">Keep original files</option>
+                <option value="jpeg">JPEG (.jpg)</option>
+                <option value="png">PNG (.png, lossless)</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="export-max-dimension">Maximum image edge (px)</label>
+              <input
+                class="form-input"
+                type="number"
+                id="export-max-dimension"
+                min="0"
+                max="16384"
+                step="1"
+                value="0"
+                aria-describedby="export-resize-help"
+              />
+              <p class="export-option-help" id="export-resize-help">
+                0 keeps the original size. Smaller images are never enlarged.
+              </p>
+            </div>
+            <div>
+              <label class="form-label" for="export-quality">JPEG quality</label>
+              <div class="slider-row">
+                <input type="range" id="export-quality" min="1" max="100" step="1" value="90" />
+                <span id="export-quality-value">90</span>
+              </div>
+            </div>
+            <div>
+              <label class="form-label" for="export-seed">Split seed</label>
+              <input
+                class="form-input"
+                type="number"
+                id="export-seed"
+                min="0"
+                max="4294967295"
+                step="1"
+                value="42"
+              />
+              <p class="export-option-help">The same seed and images produce the same split.</p>
+            </div>
+            <div>
+              <label class="form-label" for="split-slider">Validation split</label>
+              <div class="slider-row">
+                <input type="range" id="split-slider" min="0" max="90" step="1" value="10" />
+                <span id="split-value">10% val</span>
+              </div>
+            </div>
+            <div>
+              <label class="form-label" for="export-test-slider">Test split</label>
+              <div class="slider-row">
+                <input type="range" id="export-test-slider" min="0" max="90" step="1" value="0" />
+                <span id="export-test-value">0% test</span>
+              </div>
+            </div>
+            <label class="radio-opt export-include-unlabeled">
+              <input type="checkbox" id="export-include-unlabeled" />
+              Include untouched images as background
+            </label>
+          </div>
+          <p class="export-option-help">
+            Labeled and viewed images are included by default. Output uses YOLO detection or pose
+            labels and a portable data.yaml.
+          </p>
+          <div id="export-preview" class="export-preview"></div>
+
+          <div id="export-result" style="display: none"></div>
+
+          <div id="export-progress-bar" class="progress-bar hidden" style="margin-top: 12px">
+            <div id="export-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div
+            id="export-progress-text"
+            class="export-preview"
+            style="margin-top: 8px; display: none"
+          ></div>
+        </div>
+        <div class="modal-footer">
+          <button class="tb-btn glass" data-close="export-modal" type="button">Cancel</button>
+          <button class="tb-btn gradient" id="export-run-btn" type="button">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generic confirm dialog (window.confirm renders as a bare box that
+         ignores the app theme) -->
+    <div
+      id="confirm-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+    >
+      <div class="modal-box confirm-box">
+        <div class="modal-header">
+          <span id="confirm-title">Confirm</span>
+        </div>
+        <div class="modal-body">
+          <div class="confirm-row">
+            <div class="confirm-icon" id="confirm-icon"></div>
+            <p class="confirm-message" id="confirm-message"></p>
+          </div>
+          <label class="confirm-ack" id="confirm-ack-row">
+            <input type="checkbox" id="confirm-ack" />
+            <span id="confirm-ack-label"></span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="tb-btn glass" id="confirm-cancel" type="button">Cancel</button>
+          <button class="tb-btn gradient" id="confirm-ok" type="button">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shortcuts modal -->
+    <div
+      id="shortcuts-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shortcuts-title"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="shortcuts-title"
+            ><svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-keyboard"></use></svg
+            >Keyboard Shortcuts</span
+          >
+          <button
+            class="modal-close"
+            data-close="shortcuts-modal"
+            title="Close keyboard shortcuts"
+            type="button"
+          >
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-close"></use>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <table class="shortcuts-table">
+            <tbody>
+              <tr>
+                <th colspan="2">Tools</th>
+              </tr>
+              <tr>
+                <td><kbd>B</kbd></td>
+                <td>BBox tool</td>
+              </tr>
+              <tr>
+                <td><kbd>P</kbd></td>
+                <td>Pose tool</td>
+              </tr>
+              <tr>
+                <td><kbd>M</kbd></td>
+                <td>Pan tool</td>
+              </tr>
+              <tr>
+                <td><kbd>1</kbd>–<kbd>9</kbd></td>
+                <td>Pick class by index</td>
+              </tr>
+
+              <tr>
+                <th colspan="2">Navigation</th>
+              </tr>
+              <tr>
+                <td>
+                  <kbd>←</kbd> / <kbd>→</kbd> &nbsp;or&nbsp; <kbd>A</kbd> /
+                  <kbd>S</kbd>
+                </td>
+                <td>Previous / next image</td>
+              </tr>
+              <tr>
+                <td><kbd>F</kbd></td>
+                <td>Fit image to view</td>
+              </tr>
+              <tr>
+                <td><kbd>Space</kbd> + drag</td>
+                <td>Pan canvas</td>
+              </tr>
+              <tr>
+                <td><kbd>Shift</kbd> + right-drag</td>
+                <td>Pan without switching tools</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + left-drag</td>
+                <td>Fine placement / editing (1/10 speed)</td>
+              </tr>
+              <tr>
+                <td>Scroll</td>
+                <td>Zoom in/out at cursor</td>
+              </tr>
+              <tr>
+                <td><kbd>+</kbd> / <kbd>-</kbd></td>
+                <td>Zoom in / out</td>
+              </tr>
+
+              <tr>
+                <th colspan="2">Labels</th>
+              </tr>
+              <tr>
+                <td>Click label</td>
+                <td>Select it</td>
+              </tr>
+              <tr>
+                <td>Drag selected</td>
+                <td>Move</td>
+              </tr>
+              <tr>
+                <td>Drag handle</td>
+                <td>Resize</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd>+<kbd>V</kbd> &nbsp;or&nbsp; <kbd>V</kbd></td>
+                <td>
+                  Carry forward all boxes from the previous image (same sizes &amp; positions)
+                </td>
+              </tr>
+              <tr>
+                <td><kbd>Delete</kbd></td>
+                <td>Delete selected label, or the current image if nothing selected</td>
+              </tr>
+              <tr>
+                <td><kbd>D</kbd></td>
+                <td>Delete selected label, or the current image if nothing selected</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>Cancel current draw / deselect</td>
+              </tr>
+              <tr>
+                <td><kbd>Enter</kbd></td>
+                <td>Finish pose label</td>
+              </tr>
+              <tr>
+                <td>Right-click</td>
+                <td>Finish pose label</td>
+              </tr>
+
+              <tr>
+                <th colspan="2">Window</th>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td>
+                <td>Bring Label Labs to front (from anywhere)</td>
+              </tr>
+
+              <tr>
+                <th colspan="2">File</th>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd>+<kbd>E</kbd></td>
+                <td>Export dataset</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd>+<kbd>S</kbd></td>
+                <td>Manual save</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td>
+                <td>Undo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div
+      id="settings-modal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+    >
+      <div class="modal-box">
+        <div class="modal-header">
+          <span id="settings-title"
+            ><svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-settings"></use></svg
+            >Settings</span
+          >
+          <button
+            class="modal-close"
+            data-close="settings-modal"
+            title="Close settings"
+            type="button"
+          >
+            <svg
+              class="ui-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <use href="#icon-close"></use>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body settings-body">
+          <details class="settings-section settings-overview">
+            <summary class="settings-section-heading">
+              <div>
+                <h2 class="settings-section-title" id="settings-overview-title">Your workspace</h2>
+                <p class="settings-description">Local tools. Your workflow.</p>
+              </div>
+              <span class="settings-local-badge">Local-first</span>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <div class="settings-details">
+              <div class="settings-row">
+                <span class="settings-label">Version</span
+                ><span class="settings-value" id="settings-version">—</span>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">Platform</span
+                ><span class="settings-value" id="settings-platform">—</span>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">Updates</span
+                ><button class="tb-btn glass sm" id="settings-update-btn" type="button">
+                  Check for updates
+                </button>
+              </div>
+              <div
+                class="settings-update"
+                id="settings-update-result"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></div>
+              <div class="settings-row">
+                <span class="settings-label">GPU</span
+                ><span class="settings-value" id="settings-gpu">—</span>
+              </div>
+              <div class="settings-row">
+                <span class="settings-label">Intro tutorial</span
+                ><button class="tb-btn glass sm" id="settings-tutorial-btn" type="button">
+                  Replay tutorial
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="settings-section">
+            <summary class="settings-section-heading">
+              <div>
+                <h2 class="settings-section-title" id="settings-acceleration-title">
+                  AI acceleration
+                </h2>
+                <p class="settings-description">Choose how your models run on this device.</p>
+              </div>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <div class="settings-row settings-runtime">
+              <span class="settings-label">Running on</span
+              ><span class="settings-value" id="settings-ai-device">—</span>
+            </div>
+            <div id="settings-ai-tiers" class="tier-list"></div>
+            <div
+              id="settings-ai-progress"
+              class="tier-progress"
+              style="display: none"
+              role="status"
+              aria-live="polite"
+            >
+              <div class="progress-bar">
+                <div class="progress-fill" id="settings-ai-fill"></div>
+              </div>
+              <div class="tier-progress-row">
+                <span id="settings-ai-progress-text">Starting…</span
+                ><button class="tb-btn glass sm" id="settings-ai-cancel-btn" type="button">
+                  Cancel
+                </button>
+              </div>
+            </div>
+            <div class="settings-row settings-converter">
+              <div class="settings-copy">
+                <span class="settings-label">PyTorch converter</span>
+                <p class="settings-description">Use .pt checkpoints with local inference.</p>
+              </div>
+              <div class="settings-converter-actions">
+                <span class="settings-value" id="settings-converter-status">—</span
+                ><button class="tb-btn glass sm" id="settings-converter-btn" type="button">
+                  Install
+                </button>
+              </div>
+            </div>
+          </details>
+          <details
+            class="settings-section settings-resources"
+            id="settings-resources"
+            aria-labelledby="settings-resources-title"
+            data-state="loading"
+          >
+            <summary class="settings-section-heading">
+              <div>
+                <h2 class="settings-section-title" id="settings-resources-title">Resources</h2>
+                <p class="settings-description">Tune how much of your machine Label Labs uses.</p>
+              </div>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <fieldset
+              class="resource-controls"
+              id="settings-resources-controls"
+              disabled
+              aria-label="Resource limits"
+            >
+              <div class="resource-control">
+                <div class="resource-heading">
+                  <label class="settings-label" for="settings-cpu-workers">CPU workers</label>
+                  <output class="resource-value" id="settings-cpu-value" for="settings-cpu-workers"
+                    >—</output
+                  >
+                </div>
+                <input
+                  class="resource-slider"
+                  id="settings-cpu-workers"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="1"
+                  value="0"
+                  aria-describedby="settings-cpu-help"
+                />
+                <div class="resource-scale" aria-hidden="true">
+                  <span>Auto</span><span id="settings-cpu-max">—</span>
+                </div>
+                <p class="settings-description" id="settings-cpu-help">
+                  Parallel workers for background jobs. Auto follows your machine.
+                </p>
+              </div>
+              <div class="resource-control">
+                <div class="resource-heading">
+                  <label class="settings-label" for="settings-memory-slider">Memory limit</label>
+                  <div class="resource-exact">
+                    <input
+                      class="resource-number"
+                      id="settings-memory-limit"
+                      type="text"
+                      inputmode="numeric"
+                      value="0"
+                      aria-label="Exact memory limit in MB"
+                      aria-describedby="settings-memory-help settings-resources-status"
+                    />
+                    <span aria-hidden="true">MB</span>
+                  </div>
+                </div>
+                <input
+                  class="resource-slider"
+                  id="settings-memory-slider"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value="0"
+                  aria-describedby="settings-memory-help"
+                />
+                <div class="resource-scale" aria-hidden="true">
+                  <span>No limit</span><span>1 TB</span>
+                </div>
+                <p class="settings-description" id="settings-memory-help">
+                  0 means no limit; minimum 512 MB. A soft limit on the app’s own heap, excluding AI
+                  runtime memory.
+                </p>
+              </div>
+              <div class="resource-control">
+                <div class="resource-heading">
+                  <label class="settings-label" for="settings-gpu-device">GPU device</label>
+                  <output class="resource-value" id="settings-gpu-value" for="settings-gpu-device"
+                    >—</output
+                  >
+                </div>
+                <input
+                  class="resource-slider"
+                  id="settings-gpu-device"
+                  type="range"
+                  min="0"
+                  max="15"
+                  step="1"
+                  value="0"
+                  aria-describedby="settings-gpu-help"
+                />
+                <div class="resource-scale" aria-hidden="true">
+                  <span>Device 0</span><span>Device 15</span>
+                </div>
+                <p class="settings-description" id="settings-gpu-help">
+                  Adapter index for DirectML. CPU and GPU changes apply to new jobs and the next
+                  model load.
+                </p>
+              </div>
+            </fieldset>
+            <div class="resource-footer">
+              <span
+                class="settings-description"
+                id="settings-resources-status"
+                role="status"
+                aria-live="polite"
+              ></span>
+              <button class="resource-apply" id="settings-resources-apply" type="button" disabled>
+                Apply
+              </button>
+            </div>
+          </details>
+          <details class="settings-section">
+            <summary class="settings-section-heading">
+              <div>
+                <h2 class="settings-section-title" id="settings-statistics-title">Your activity</h2>
+                <p class="settings-description">Progress across your labeling sessions.</p>
+              </div>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <div class="stats-grid">
+              <div class="stats-cell">
+                <div class="stats-num" id="stat-viewed">0</div>
+                <div class="stats-label">Images viewed</div>
+              </div>
+              <div class="stats-cell">
+                <div class="stats-num" id="stat-labeled">0</div>
+                <div class="stats-label">Images labeled</div>
+              </div>
+              <div class="stats-cell">
+                <div class="stats-num" id="stat-labels">0</div>
+                <div class="stats-label">Labels made</div>
+              </div>
+              <div class="stats-cell">
+                <div class="stats-num" id="stat-exported">0</div>
+                <div class="stats-label">Exports</div>
+              </div>
+              <div class="stats-cell">
+                <div class="stats-num" id="stat-auto">0</div>
+                <div class="stats-label">Auto-labeled</div>
+              </div>
+            </div>
+          </details>
+          <details
+            class="settings-section"
+            id="settings-startup-section"
+            aria-labelledby="settings-startup-title"
+            hidden
+          >
+            <summary class="settings-section-heading">
+              <div class="settings-copy">
+                <h2 class="settings-section-title" id="settings-startup-title">Startup</h2>
+                <p class="settings-description">Launch Label Labs at login. It starts minimized.</p>
+              </div>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <div class="settings-row">
+              <div class="settings-copy">
+                <span class="settings-label">Launch at login</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settings-autostart" role="switch" />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Launch at login</span>
+              </label>
+            </div>
+          </details>
+          <details class="settings-section">
+            <summary class="settings-section-heading">
+              <div class="settings-copy">
+                <h2 class="settings-section-title" id="settings-diagnostics-title">Diagnostics</h2>
+                <p class="settings-description">Logs and app files live in your data folder.</p>
+              </div>
+              <svg
+                class="settings-chevron ui-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <div class="settings-row">
+              <div class="settings-copy">
+                <span class="settings-label">App data</span>
+              </div>
+              <button class="tb-btn glass sm" id="settings-open-data-btn" type="button">
+                Open data folder
+              </button>
+            </div>
+          </details>
+        </div>
+        <div class="modal-footer"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Tutorial overlay -->
+    <div id="tutorial-spot" class="tutorial-spot hidden"></div>
+    <div
+      id="tutorial-pop"
+      class="tutorial-pop hidden"
+      role="dialog"
+      aria-labelledby="tutorial-title"
+      aria-describedby="tutorial-body"
+    >
+      <div class="tutorial-step" id="tutorial-step-label">Step 1 / 6</div>
+      <div class="tutorial-title" id="tutorial-title">Title</div>
+      <div class="tutorial-body" id="tutorial-body">Body</div>
+      <div class="tutorial-actions">
+        <button class="tutorial-skip" id="tutorial-skip-btn" type="button">Skip tour</button>
+        <div class="tutorial-next-group">
+          <button class="tb-btn glass sm" id="tutorial-back-btn" type="button">Back</button>
+          <button class="tb-btn gradient sm" id="tutorial-next-btn" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/api.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

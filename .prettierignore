@@ -1,0 +1,16 @@
+# Prettier also honours .gitignore.
+build/
+out/
+dist/
+bun.lock
+
+# Wails-generated bindings are regenerated, never edited.
+src/bindings/
+
+# Vendored ONNX Runtime reference headers and test fixtures.
+backend/internal/infer/reference/
+**/testdata/
+
+# Tool-managed state, and MDX that the docs site formats itself.
+.ownmem/
+docs/

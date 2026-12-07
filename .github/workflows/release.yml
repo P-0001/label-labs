@@ -1,0 +1,331 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      # The binary is stamped from package.json, so a tag that disagrees would publish
+      # an installer whose Settings page reports a different version than its release.
+      - name: Check tag matches package.json
+        run: |
+          $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+          if ($env:TAG -ne "v$version") { throw "Tag $env:TAG does not match package.json version $version; bump package.json or retag." }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify
+        run: |
+          bun run lint
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run typecheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run format:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Ensure NSIS
+        run: |
+          $found = (Get-Command makensis.exe -ErrorAction SilentlyContinue) -or
+            (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -or
+            (Test-Path "$env:ProgramFiles\NSIS\makensis.exe")
+          if (-not $found) { choco install nsis -y --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+
+      # Built first, before any converter is staged, so it ships without pt-converter.
+      - name: Build online installer and portable zip
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts/build-wails-installer.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Move-Item build/wails/Label-Labs-Setup.exe "dist/Label-Labs-Setup-$env:VERSION.exe"
+          # The build manifest records the app, Go and Wails versions the release was built with.
+          Copy-Item build/wails/labellabs-wails.build.json "dist/Label-Labs-$env:VERSION.build.json"
+          # Portable layout: exe plus the Windows ML runtime it loads from its own folder.
+          $portable = @("labellabs-wails.exe", "onnxruntime.dll", "DirectML.dll",
+            "Microsoft.Windows.AI.MachineLearning.dll", "license.txt", "ThirdPartyNotices.txt") |
+            ForEach-Object { "build/wails/$_" }
+          Compress-Archive -Path $portable `
+            -DestinationPath "dist/Label-Labs-$env:VERSION-portable.zip"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-online
+          path: dist/*
+          if-no-files-found: error
+
+  # Parallel to the job above: the offline build takes ~10 min, the rest under 5.
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      - name: Derive version from tag
+        run: '"VERSION=$($env:TAG.Substring(1))" >> $env:GITHUB_ENV'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Ensure NSIS
+        run: |
+          $found = (Get-Command makensis.exe -ErrorAction SilentlyContinue) -or
+            (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe") -or
+            (Test-Path "$env:ProgramFiles\NSIS\makensis.exe")
+          if (-not $found) { choco install nsis -y --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+
+      # The offline installer bundles the runner's installed Evergreen runtime, the same
+      # source the installer script's pruning is written for. Images normally carry it;
+      # the Evergreen bootstrapper installs it per-machine if not.
+      - name: Stage WebView2 runtime
+        run: |
+          $base = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+          $find = { Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName "msedgewebview2.exe") } |
+            Sort-Object { [version]$_.Name } | Select-Object -Last 1 }
+          $runtime = & $find
+          if (-not $runtime) {
+            $bootstrapper = Join-Path $env:RUNNER_TEMP "MicrosoftEdgeWebview2Setup.exe"
+            Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $bootstrapper -UseBasicParsing
+            $setup = Start-Process $bootstrapper -ArgumentList "/silent", "/install" -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { throw "WebView2 bootstrapper exited with $($setup.ExitCode)" }
+            $runtime = & $find
+          }
+          if (-not $runtime) { throw "No installed WebView2 runtime found under $base" }
+          Write-Host "Bundling WebView2 $($runtime.Name)"
+          if (Test-Path build/webview2) { Remove-Item build/webview2 -Recurse -Force }
+          Copy-Item $runtime.FullName build/webview2 -Recurse
+
+      - name: Build offline installer
+        run: |
+          # -PortableDir copies the pruned staging layout (exe, Windows ML runtime,
+          # pt-converter.exe, webview2\), which the exe finds beside itself.
+          powershell -ExecutionPolicy Bypass -File scripts/build-wails-installer.ps1 -BundleWebView2 -BundleConverter -PortableDir build/wails/portable-offline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Move-Item build/wails/Label-Labs-Setup.exe "dist/Label-Labs-Setup-$env:VERSION-offline.exe"
+          Compress-Archive -Path "build/wails/portable-offline/*" `
+            -DestinationPath "dist/Label-Labs-$env:VERSION-offline-portable.zip"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-offline
+          path: dist/*
+          if-no-files-found: error
+
+  linux:
+    name: linux-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      # The binary is stamped from package.json, so a tag that disagrees would publish
+      # a build whose Settings page reports a different version than its release.
+      - name: Check tag matches package.json
+        run: |
+          version=$(bun -e 'console.log(JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version)')
+          if [ "$TAG" != "v$version" ]; then
+            echo "Tag $TAG does not match package.json version $version; bump package.json or retag." >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install GTK 4 and WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev pkg-config
+
+      - name: Verify
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          bun run lint
+          bun run typecheck
+          bun run format:check
+          scripts/fetch-ort.sh linux-${{ matrix.arch }} build/ort/linux-${{ matrix.arch }}
+          export LL_ORT_LIBRARY="$GITHUB_WORKSPACE/build/ort/linux-${{ matrix.arch }}/libonnxruntime.so"
+          export LL_REQUIRE_ORT=1
+          bun run test
+
+      - name: Build and package
+        run: scripts/build-unix.sh
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-linux-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      TAG: ${{ github.ref_name }}
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+
+      # The binary is stamped from package.json, so a tag that disagrees would publish
+      # a build whose Settings page reports a different version than its release.
+      - name: Check tag matches package.json
+        run: |
+          version=$(bun -e 'console.log(JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version)')
+          if [ "$TAG" != "v$version" ]; then
+            echo "Tag $TAG does not match package.json version $version; bump package.json or retag." >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify
+        run: |
+          bun run lint
+          bun run typecheck
+          bun run format:check
+          scripts/fetch-ort.sh osx-arm64 build/ort/osx-arm64
+          export LL_ORT_LIBRARY="$GITHUB_WORKSPACE/build/ort/osx-arm64/libonnxruntime.dylib"
+          export LL_REQUIRE_ORT=1
+          bun run test
+
+      # Skipped without a certificate: the build then ad-hoc signs and does not notarize.
+      - name: Import signing certificate
+        if: env.MACOS_CERTIFICATE_P12 != ''
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          echo "$MACOS_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm -f "$RUNNER_TEMP/certificate.p12"
+
+      - name: Build, sign and package
+        run: scripts/build-unix.sh
+
+      - name: Remove signing keychain
+        if: always() && env.MACOS_CERTIFICATE_P12 != ''
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dist-macos
+          path: dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [windows, offline, linux, macos]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Derive version from tag
+        run: '"VERSION=$($env:TAG.Substring(1))" >> $env:GITHUB_ENV'
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          Get-ChildItem -File | Where-Object Name -ne SHA256SUMS.txt | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+          Get-Content SHA256SUMS.txt
+
+      # Re-running the workflow for an existing tag replaces its assets instead of failing.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist -File | ForEach-Object FullName
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files --clobber
+          } else {
+            $flags = @("--title", "Label Labs $env:VERSION", "--generate-notes", "--verify-tag")
+            if ($env:VERSION -match "-") { $flags += "--prerelease" }
+            gh release create $env:TAG @files @flags
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

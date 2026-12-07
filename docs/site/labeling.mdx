@@ -1,0 +1,85 @@
+---
+title: Label images
+description: Draw and edit boxes and pose keypoints on the canvas
+---
+
+# Label images
+
+Pick a tool from the toolbar or with a key, select a class, then draw.
+
+| Tool | Key | Use |
+|---|---|---|
+| BBox | **B** | Draw bounding boxes |
+| Pose | **P** | Draw a pose box and place keypoints |
+| Pan | **M** | Drag the image around |
+
+## Bounding boxes
+
+<Steps>
+  <Step title="Select a class">
+    Click a class in the **Classes** panel, or press **1** to **9**.
+  </Step>
+  <Step title="Draw">
+    Press **B** and drag across the object. Press **Esc** to cancel a box in
+    progress.
+  </Step>
+  <Step title="Edit">
+    Click a label to select it. Drag it to move it, or drag a handle to
+    resize. Hold **Ctrl** while dragging for fine placement at one tenth of
+    the normal speed.
+  </Step>
+</Steps>
+
+<Frame>
+  <img src="/images/label-boxes.png" alt="A newly drawn person bounding box on the canvas" />
+</Frame>
+
+Press **Delete** to remove the selected label. **Ctrl+Z** undoes the last
+change.
+
+## Pose keypoints
+
+<Steps>
+  <Step title="Draw the pose box">
+    Press **P** and drag a box around the subject.
+  </Step>
+  <Step title="Place keypoints">
+    Click to place each keypoint inside the box.
+  </Step>
+  <Step title="Finish">
+    Press **Enter** or right-click to finish the label.
+  </Step>
+</Steps>
+
+<Frame>
+  <img src="/images/pose-keypoints.png" alt="A pose label with keypoints placed on the canvas" />
+</Frame>
+
+Resizing a pose box does not move its keypoints. Drag each keypoint
+separately. Keypoint data is stored as described in [Label format](/label-format).
+
+## Carry labels forward
+
+When consecutive frames look alike, press **V** or **Ctrl+V** to copy every
+box from the previous image, with the same size and position. Label Labs
+tells you if there is nothing to copy or the boxes do not fit the new image.
+
+## Zoom and pan
+
+- Scroll to zoom at the cursor, or use **+** and **-**.
+- Press **F** to fit the image to the view.
+- Hold **Space** and drag, or use the Pan tool, to move around.
+- Hold **Shift** and right-drag to pan without changing tools.
+
+## Saving
+
+Labels save automatically as you edit, and **Ctrl+S** saves right away. A
+small indicator shows the file that was written. See [Label format](/label-format)
+for what the files contain.
+
+## Background images
+
+An image whose label file is empty is a background image. You get one when
+you delete every label on an image that had labels. It shows under the
+**Viewed** filter in the image list. YOLO trains correctly on these images.
+Merely looking at an image does not create a label file.

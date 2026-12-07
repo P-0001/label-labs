@@ -1,0 +1,174 @@
+---
+title: AI Inference
+description: ONNX Runtime, Windows ML tiers, and fallback
+---
+
+# AI Inference
+
+ONNX Runtime inference needs no Python installation. The binding does not use
+cgo. Windows binds the library through `windows.LazyDLL`. Linux and macOS use
+`purego`.
+
+## .pt conversion
+
+`.pt` checkpoints are converted locally with
+[`pt-converter`](https://github.com/P-0001/pt-converter), a frozen Python
+runtime. It downloads to `<userData>/runtime/` on first conversion after an
+explicit untrusted-pickle warning, unless the converter was staged with the
+Windows installer. Each download is checked against a SHA-256 pinned in the
+app. Builds exist for Windows x64, Linux x64 and macOS on Apple Silicon (macOS
+14 or later). On Linux arm64, `.pt` loads fail with `pt_unsupported_platform`;
+export the model to `.onnx` instead.
+
+For a fresh offline Windows install that needs `.pt` models, build the offline
+installer while connected so it stages the converter. An `.onnx` model runs
+on the bundled CPU runtime without that download.
+
+- Converted models live in `<userData>/models/`
+- A new conversion atomically replaces the stored model with the same
+  filename
+
+## CPU
+
+CPU `.onnx` inference needs no download on any platform.
+
+- **Windows:** Windows ML 2.5.96 (ONNX Runtime 1.28.3) ships beside the
+  executable: `onnxruntime.dll`, `DirectML.dll` and
+  `Microsoft.Windows.AI.MachineLearning.dll`, plus `license.txt` and
+  `ThirdPartyNotices.txt`. Nothing is embedded in the exe.
+  `scripts/fetch-winml.ps1` (or `.sh`) downloads the NuGet package at build
+  time and checks its pinned SHA-256 and each DLL's. The installer and the
+  portable ZIP both carry these files. The OS floor is Windows 10 1903 (build
+  18362).
+- **Linux and macOS:** ONNX Runtime 1.32.0 is not embedded. `scripts/fetch-ort.sh`
+  downloads the NuGet package at build time and checks its pinned SHA-256. The
+  packaging step places the library beside the app: `libonnxruntime.so` next to
+  the binary on Linux, and `Contents/Frameworks/libonnxruntime.dylib` in the
+  macOS app bundle. When a session opens, the app checks that the library
+  reports version 1.32.0.
+
+The library is located in this order. `LL_ORT_LIBRARY` is used first when set.
+Otherwise Windows loads `onnxruntime.dll` from the executable's directory, Linux checks the executable's directory. macOS checks
+`../Frameworks` and then the executable's directory. If none is found, the
+error names the paths it tried.
+
+## Acceleration tiers
+
+Acceleration tiers are Windows only. Linux and macOS load the CPU library, and a
+request for any other tier fails. No tier downloads anything from this app.
+
+| Tier | Requirement |
+|---|---|
+| **CPU** | Always available |
+| **DirectML** | Built in. Any DirectX 12 GPU, including GTX 10/16 and RTX 20 |
+| **Windows ML** | Windows 11 24H2+ (build 26100). Hardware provider from the Windows ML catalog |
+
+Settings → AI acceleration is the picker: it renders `AIGPUCheck`'s tier report
+(`renderAiTiers` in `src/settings/panel.ts`). The old CUDA tier is removed;
+NVIDIA GPUs without TensorRT RTX support use DirectML, and a saved `cuda`
+selection reads as `directml`.
+
+The **Windows ML** tier enumerates the catalog and uses the first provider
+present, in this order: NvTensorRtRtx (RTX 30xx and newer), AMDGPU, OpenVINO,
+QNN, VitisAI. MIGraphX (deprecated) and WebGPU (experimental) are never
+chosen. Providers install and update through the Microsoft Store; selecting the
+tier in Settings asks Windows to make the provider ready, which may download it.
+It is never downloaded while a model loads. A provider that is installed but
+not yet loaded into the app is made ready without a download. One that is not
+installed falls back.
+
+The first Windows ML load of a model compiles it for the provider, and
+NvTensorRtRtx can take a while to do this. The compiled result is cached as an
+EPContext model in `<userData>/runtime/epcontext/`. Each entry is keyed by the
+model's SHA-256, the provider name, version and library file, and the ONNX
+Runtime version. Later loads open the cached model instead. A stale or broken
+entry is deleted and rebuilt. A provider that cannot produce an EPContext model
+loads uncached. Turning Windows ML off in Settings clears the cache.
+
+Third-party provider licenses apply to what the Store delivers. The NVIDIA
+TensorRT RTX provider is under NVIDIA's software license agreement, and AMD
+Ryzen AI providers carry AMD's own licensing. This app redistributes only
+Microsoft's runtime and its `ThirdPartyNotices.txt`.
+
+## Fallback is never fatal
+
+If the active tier cannot create a session (old driver, provider not ready, DX12
+level too low), the backend falls back Windows ML -> DirectML -> CPU and reports
+every failure in `fallback_reason`.
+`AIStatus` and `AILoadModel` return:
+
+- `device` — what is running
+- `active_tier` — what is selected
+
+## DLL search
+
+The app calls `SetDllDirectory` on the runtime directory so `onnxruntime.dll`
+resolves `DirectML.dll` and `Microsoft.Windows.AI.MachineLearning.dll` from the
+same folder.
+
+## ORT binding rules
+
+Offsets in `ort_windows.go` are version-specific to 1.28.3 (Windows ML 2.5.96). The Linux and macOS
+offsets in `ort_unix_api.go` are for 1.32.0. Offline tests check both platforms
+against the ordered member lists in `backend/internal/infer/reference/`. CI
+compares each list with `onnxruntime_c_api.h` from its pinned NuGet package.
+
+- Give each bound index a named constant. Check signatures in the package header
+  at `include/winml/onnxruntime_c_api.h` on Windows or
+  `build/native/include/onnxruntime_c_api.h` on Linux and macOS.
+- To refresh a member list after upgrading the runtime, set `LL_ORT_HEADER` to
+  the absolute path of the extracted header and run
+  `go -C backend test ./internal/infer -run TestOrtAPIReferenceMatchesHeader -args -update-ort-reference`.
+- **Thread count.** `SetIntraOpNumThreads` is OrtApi slot 24. Slot 15 is
+  `DisableProfiling`. The old binding used slot 15, so intra-op thread settings
+  were silently ignored on every platform. Both bindings now use slot 24.
+- `syscall.SyscallN` cannot pass floats in XMM registers — every bound
+  function must take only pointers/ints
+- **Read the signature in the header before calling a slot.** Passing the
+  wrong argument shape to a slot dereferences null and takes the process down
+- DirectML uses the plain DLL export `OrtSessionOptionsAppendExecutionProvider_DML`,
+  which takes `(options, device_id)`. Windows ML providers go through
+  `RegisterExecutionProviderLibrary`, `GetEpDevices` and
+  `SessionOptionsAppendExecutionProvider_V2` (slots 301, 303, 304)
+
+## Every tier needs a branch
+
+Every selectable tier needs a branch in `appendProvider`. A tier with no
+branch fails with "unknown execution provider", which `Manager.Load` turns
+into a *silent* CPU fallback, so the tier reads as active while inference
+quietly runs on the CPU. `TestEveryProviderHasABranch`
+guards this.
+
+## Batch inference
+
+`AIPredictBatch` is the pipelined case rather than the parallel one.
+Decoding a 1080p frame and letterboxing it costs ~33 ms of CPU against ~18 ms
+of GPU, so running them in lockstep left the accelerator idle two thirds of
+the time.
+
+`infer.Session` splits into:
+
+- `Prepare` (CPU, safe to run concurrently)
+- `RunPrepared` (the warm session, strictly serial)
+
+The handler runs `Prepare` on the pool feeding a bounded queue that a single
+consumer drains. Measured on 64 frames of 1920x1080, the CPU stage went from
+37.3 ms to 5.4 ms per frame (7x on 16 cores), leaving the batch GPU-bound.
+
+## Inference manager contract
+
+The Manager gate is the safety boundary for inference jobs; native
+`Session.Run` keeps its own mutex for direct callers.
+
+- **Gate.** `Manager.BeginJob` takes a non-reentrant `gate` `sync.Mutex` via
+  `TryLock`, covering the whole single/batch job plus `Load`/`Unload`/
+  `SelectTier`/`RemoveTier`. A second attempt fails fast with `ErrAIBusy` →
+  `ai_busy`; `AIStatus` stays readable.
+- **Session identity.** `Prepared` is tied to its originating `Session`;
+  foreign/zero input to `RunPrepared` is rejected. Tier transitions are
+  gated; a failed `SelectTier` retains the old model.
+- **PreparationBudget** (default 256 MiB, ≤8 preparers). Per item:
+  `12 * sourcePixels + 16 * targetPixels + 64 * (targetW + targetH)`.
+- **Cancellation.** Context cancellation stops admitting work, releases
+  queued buffers and awaits the one in-flight native `Run` (a Go context
+  does NOT interrupt a running ORT call).

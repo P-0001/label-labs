@@ -1,0 +1,62 @@
+---
+title: Label Format
+description: YOLO label format and the .ll_meta metadata files
+---
+
+# Label Format
+
+Standard YOLO format, one label per line in `<image>.txt`:
+
+- **bbox:** `class_id cx cy w h` (all normalized 0..1)
+- **pose:** `class_id cx cy w h k1x k1y k1v k2x k2y k2v ...`
+
+## Renderer pixel-coords shape
+
+The renderer uses a "pixel coords" label shape (see `internal/label`).
+The Go domain type is `label.Label`; inference uses `infer.Label`.
+
+```js
+{
+  type: 'bbox' | 'pose',
+  class_id,
+  x1, y1, x2, y2,
+  keypoints?: [{ x, y, v }],
+  confidence?,
+  ai_generated?
+}
+```
+
+## The .ll_meta metadata files
+
+Extras that YOLO has no room for — the AI-generated flag, confidence, and
+pose keypoint data — live alongside in `<folder>/.ll_meta/<image>.json`.
+
+- **Meta file version** `v: 3`, key `labels`
+- Matched back to `.txt` lines by index with a **class + center + size
+  fingerprint guard** (plus a keypoint hash for pose labels)
+- AI badges survive box edits via index matching — confidence is dropped
+  when geometry changes
+
+This keeps the `.txt` files exactly as any YOLO trainer expects.
+
+## Byte parity is a contract
+
+These files were diffed byte-for-byte against the pre-migration JS
+implementation. Do not "improve" any of this without regenerating the
+golden fixtures in `backend/testdata/`.
+
+- `label.FixedJS` reproduces `Number.prototype.toFixed` exactly
+  (round-half-up on the exact binary value, not Go's round-half-even)
+- `folder.writeJSONFile` matches `JSON.stringify`: no `&`/`<`/`>`
+  escaping, no trailing newline, indented for `classes.json` and compact
+  for `.ll_meta`
+
+## Current label API fields
+
+Current label APIs use JSON fields:
+
+- `labels`
+- `total_labels`
+- `skip_labeled`
+- `labeled`
+- `label_count`

@@ -1,0 +1,33 @@
+# Read by `wails3 dev`: rebuild and relaunch the host when Go code changes.
+# The renderer is built from src/ into build/dev/src (the webview can't run .ts) and a
+# background watcher rebuilds it on every src/ edit; reload the window (Ctrl+R) to see them.
+dev_mode:
+  root_path: .
+  log_level: warn
+  debounce: 1000
+  ignore:
+    dir:
+      - .git
+      - node_modules
+      - build
+      - src
+      - docs
+      - test
+      - scripts
+    file:
+      - .DS_Store
+      - .gitignore
+    watched_extension:
+      - "*.go"
+    git_ignore: true
+  executes:
+    # "once" runs on startup only, so Go-triggered reloads don't re-clean build/dev/src
+    # under the watcher; a renderer build error here stops `wails3 dev` with the error. Background commands start in order and survive reloads.
+    - cmd: wails3 task dev:frontend
+      type: once
+    - cmd: wails3 task dev:frontend:watch
+      type: background
+    - cmd: wails3 task dev:build
+      type: blocking
+    - cmd: wails3 task dev:run
+      type: primary

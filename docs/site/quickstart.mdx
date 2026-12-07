@@ -1,0 +1,58 @@
+---
+title: Quickstart
+description: Open a folder, label images, and export a YOLO dataset in a few minutes
+---
+
+# Quickstart
+
+This walkthrough takes you from a folder of images to a YOLO dataset. You need
+Label Labs [installed](/install) and a folder of images.
+
+<Steps>
+  <Step title="Open your image folder">
+    Click **Open Folder** in the top bar, or drag a folder onto the window.
+    On Linux and macOS you can also press **Ctrl+O** (**Cmd+O** on macOS).
+
+    <Frame>
+      <img src="/images/welcome.png" alt="Label Labs with no folder open" />
+    </Frame>
+  </Step>
+  <Step title="Add a class">
+    In the **Classes** panel on the right, pick a color, type a name, and
+    click the add button. The first class is class 0.
+  </Step>
+  <Step title="Draw a box">
+    Press **B** for the box tool, select your class, and drag on the image.
+    Edits save automatically.
+
+    <Frame>
+      <img src="/images/app-overview.png" alt="A folder loaded with boxes drawn on the canvas" />
+    </Frame>
+  </Step>
+  <Step title="Move to the next image">
+    Press the right arrow key or **S**. Press **V** to copy the boxes from
+    the previous image when consecutive frames look alike.
+  </Step>
+  <Step title="Optional: let a model help">
+    Open **Project tools** and choose **Auto label**. Load a YOLO model and
+    run it on the current image or the whole folder. See
+    [AI auto-labeling](/ai-auto-labeling).
+  </Step>
+  <Step title="Export">
+    Press **Ctrl+E** or choose **Export dataset** from **Project tools**.
+    Pick an output folder, review the split, and click **Export**.
+
+    <Frame>
+      <img src="/images/export-dialog.png" alt="The Export YOLO Dataset dialog" />
+    </Frame>
+  </Step>
+</Steps>
+
+Your output folder now holds `data.yaml`, `images/`, and `labels/`, ready for
+a YOLO trainer.
+
+## Next steps
+
+- [Label images](/labeling) in detail, including pose keypoints
+- [Keyboard shortcuts](/keyboard-shortcuts)
+- [Export options](/export)

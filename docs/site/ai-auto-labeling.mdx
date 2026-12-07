@@ -1,0 +1,71 @@
+---
+title: AI auto-labeling
+description: Label one image or a whole folder with a YOLO model
+---
+
+# AI auto-labeling
+
+Auto-labeling runs a YOLO model on your machine and adds its detections as
+labels. Nothing is uploaded. Review the results and fix mistakes by hand.
+
+<Frame>
+  <img src="/images/ai-autolabel.png" alt="The Auto Labeling dialog with a model loaded and options set" />
+</Frame>
+
+## Run a model
+
+<Steps>
+  <Step title="Open the dialog">
+    Open a folder, then choose **Project tools** and **Auto label**.
+  </Step>
+  <Step title="Load a model">
+    Click the model button and pick a `.onnx` file. Recent models are listed
+    for quick reuse. You can also pick a `.pt` file (see below).
+  </Step>
+  <Step title="Set the confidence threshold">
+    The slider runs from 0.05 to 0.95 and starts at 0.25. Higher values keep
+    fewer, more certain detections.
+  </Step>
+  <Step title="Choose a mode">
+    - **Current image only**
+    - **All unlabeled images**
+    - **All images (relabel)**
+  </Step>
+  <Step title="Map classes (if needed)">
+    Open **Advanced - class mapping** to map each class your model outputs to
+    a class in your project, or skip it. A single-class model that outputs 0
+    can land in your project's class 1, for example. Your project needs
+    classes before you can map.
+  </Step>
+  <Step title="Run">
+    Click **Run**. A progress bar shows batch progress. Detections appear on
+    the canvas.
+  </Step>
+</Steps>
+
+Labels made by a model are marked as AI generated, and their confidence is
+kept in the `.ll_meta` files. Editing a box's geometry drops its confidence.
+
+<Warning>
+**All images (relabel)** replaces existing labels on every image. Export or
+back up first if you need to keep them.
+</Warning>
+
+## Acceleration
+
+CPU inference works on every platform with no download. On Windows you can
+also use DirectML on any DirectX 12 GPU, and on Windows 11 24H2 and newer an
+optional Windows ML hardware provider. Choose the tier in
+[Settings](/settings). If a tier cannot start, Label Labs falls back to the
+CPU and tells you why.
+
+## PyTorch `.pt` models
+
+On Windows x64, Linux x64 and macOS on Apple Silicon you can load a `.pt`
+checkpoint. Label Labs warns you first,
+because `.pt` files can run code when opened. Only continue with models from
+sources you trust. It then converts the model to ONNX locally and stores the
+result. Install or remove the converter in [Settings](/settings). Linux arm64
+accepts `.onnx` models only.
+
+For how inference works internally, see [AI inference](/ai-inference).

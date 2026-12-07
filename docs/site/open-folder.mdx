@@ -1,0 +1,60 @@
+---
+title: Open a folder
+description: Open an image folder, browse images, and recover after a crash
+---
+
+# Open a folder
+
+Label Labs works on one folder of images at a time. It writes one `.txt` label
+file next to each image in the standard YOLO layout.
+
+<Frame>
+  <img src="/images/welcome.png" alt="The empty state before a folder is opened" />
+</Frame>
+
+## Open
+
+- Click **Open Folder** in the top bar.
+- On Linux and macOS, press **Ctrl+O** (**Cmd+O** on macOS) or choose **File**
+  then **Open Folder…**. Windows has no menu bar, so use the button there.
+- Drag a folder, or any file inside it, onto the window.
+- Use the arrow next to **Open Folder** to reopen a recent folder.
+
+A toast reports how many images loaded. Large folders open quickly because
+listing and thumbnails run in the background.
+
+## The main window
+
+<Frame>
+  <img src="/images/app-overview.png" alt="Label Labs main window with the image list on the left, the canvas in the middle, and classes and labels on the right" />
+</Frame>
+
+- **Image list (left).** Thumbnails, a progress bar of labeled images, and a search box. Filter tabs show **All**, **Labeled**, **Viewed**, and **Unlabeled** images. **Viewed** means the image has an empty `.txt`, which YOLO treats as a background image. A class filter narrows the list further.
+- **Canvas (center).** The current image with its labels. Zoom controls sit on top.
+- **Classes and Labels (right).** Your class list and the labels on the current image.
+- **Status bar (bottom).** File name, image size, cursor position, label count, and a **Shortcuts** button.
+
+## Move between images
+
+Click a thumbnail, use the **Prev** and **Next** buttons, type a number in the
+position box, or press the left and right arrow keys (or **A** and **S**).
+
+## Delete an image
+
+Press **D** with no label selected, or press **Delete** with no label selected,
+to delete the current image. Label Labs asks first. The image and its `.txt`
+file are removed from the folder. This cannot be undone: the files do not go to
+the Recycle Bin.
+
+## Recover after a crash
+
+If Label Labs closes unexpectedly, the next time you open that folder it
+offers to recover unsaved labels. Nothing is applied until you confirm.
+
+## Clear all labels
+
+**Project tools** then **Clear all labels** erases every `.txt` file in the
+folder and the `.ll_meta` folder that holds AI confidence and pose metadata.
+Images are kept. The files do not go to the Recycle Bin, so
+[export](/export) first if you might need them. You must tick a confirmation
+box to proceed.

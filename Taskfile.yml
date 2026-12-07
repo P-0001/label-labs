@@ -1,0 +1,54 @@
+version: "3"
+
+# Run through the Wails CLI: `wails3 task <name>` and `wails3 dev` (see build/config.yml).
+tasks:
+  build:
+    desc: Build the production Wails host (minified, embedded frontend; Windows ML DLLs staged beside the exe)
+    cmds:
+      - powershell -ExecutionPolicy Bypass -File scripts/build-wails.ps1
+
+  build:unix:
+    desc: Build and package the Linux (x64/arm64) or macOS (arm64) host; pass --platform to override detection
+    cmds:
+      - bash scripts/build-unix.sh {{.CLI_ARGS}}
+
+  run:
+    desc: Launch the production Wails host
+    cmds:
+      - ./build/wails/labellabs-wails.exe
+
+  start:
+    desc: Build and launch the production Wails host
+    cmds:
+      - task: build
+      - task: run
+
+  bindings:
+    desc: Regenerate the TypeScript Go service bindings in src/bindings after a Service method changes
+    # Run from backend/ with -d set: the generator's default output is backend/frontend/bindings.
+    dir: backend
+    cmds:
+      - wails3 generate bindings -ts -b -d ../src/bindings ./cmd/labellabs-wails
+
+  dev:frontend:
+    desc: Build the dev renderer (unminified bundles + source maps) into build/dev/src
+    cmds:
+      - bun scripts/dev-frontend.js
+
+  dev:frontend:watch:
+    desc: Rebuild the dev renderer in build/dev/src whenever src/ changes
+    cmds:
+      - bun scripts/dev-frontend.js --watch
+
+  dev:build:
+    desc: Build a console dev host that serves build/dev/src
+    cmds:
+      - 'bun -e ''require("node:fs").mkdirSync("build/wails", {recursive: true})'''
+      - cd backend && go build -buildvcs=false -o ../build/wails/labellabs-wails-dev.exe ./cmd/labellabs-wails
+
+  dev:run:
+    desc: Launch the dev host with DevTools
+    # wails3 dev always points the app at a Vite server; this app has none and
+    # serves build/dev/src itself in --dev mode, so clear it (task `env:` can't override it).
+    cmds:
+      - FRONTEND_DEVSERVER_URL= ./build/wails/labellabs-wails-dev.exe --dev

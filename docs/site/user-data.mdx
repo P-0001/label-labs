@@ -1,0 +1,73 @@
+---
+title: User Data
+description: Where Label Labs stores runtime, cache, journals, and logs
+---
+
+# User Data
+
+The host uses the user config directory from `os.UserConfigDir()`:
+
+- Windows: `%APPDATA%\Label Labs`
+- macOS: `~/Library/Application Support/Label Labs`
+- Linux: `$XDG_CONFIG_HOME/Label Labs`, or `~/.config/Label Labs` when `XDG_CONFIG_HOME` is unset
+
+## Directories
+
+| Path | Contents |
+|---|---|
+| `runtime/` | The downloaded `pt-converter` (`pt-converter.exe` on Windows). Windows only: `epcontext/`, the cache of models compiled for a Windows ML provider (safe to delete; rebuilt on the next load). The ONNX Runtime ships beside the exe, and leftovers of the old CUDA/DirectML add-ons are deleted at startup. On Linux and macOS the library ships beside the app. |
+| `cache/` | Thumbnail and folder-index caches (safe to delete; regenerates) |
+| `journal/` | Label crash journal, one file per folder |
+| `logs/` | Daily log files, `YYYY-MM-DD.log`, kept 30 days |
+| `settings.json` | Resource limits (`cpuWorkers`, `memoryLimitMB`, `gpuDevice`); missing file means defaults, out-of-range values are clamped |
+| `models/` | Converted `.onnx` models from `.pt` checkpoints |
+
+## Logging
+
+Go uses `internal/logging` — same file, same format, same categories:
+
+```
+APP, IPC, FOLDER, LABELS, EXPORT, AI, GPU, RENDERER, SYSTEM
+```
+
+Logs at `<userData>/logs/YYYY-MM-DD.log`, 30-day retention.
+
+## Crash journal
+
+The crash journal lives at `<userData>/journal/<folderhash>.jsonl`.
+
+- Every mutation appends one line and `Sync()`s
+- On open, a non-empty journal with no `clean` marker means the previous
+  run crashed; `FolderOpen` returns the recovered entries
+- **Never auto-apply them** — a silent restore overwrites work done in
+  another tool. Replay tolerates a torn final line.
+
+## Caching
+
+### Thumbnails (`<userData>/cache/thumbs/`)
+
+160 px JPEG, with two pools that exist for different reasons:
+
+- **Background warm-up.** Opening or refreshing a folder starts
+  `ThumbCache.Warm`, which generates every missing thumbnail on
+  `warmWorkers()` threads held at background CPU and IO priority on Windows
+  and Linux. macOS currently runs warm-up at normal priority.
+- **On-demand batch.** `FolderThumbs` runs at normal priority on
+  `Workers()` threads — the user is watching this one.
+
+The renderer never requests thumbnails one at a time: `appendImageChunk()`
+asks for the whole chunk and gets inline data URIs back, cached in
+`thumbCache` so re-rendering the list (every search keystroke) costs
+nothing.
+
+### Full-image LRU (RAM)
+
+Caches *encoded* file bytes, not decoded pixels; the consumer is an `<img>`
+and Chromium does its own decode. Bounded by both slot count and a hard
+byte ceiling.
+
+## Do nots
+
+- Do not commit node_modules
+- Do not commit build artifacts
+- Do not commit user data

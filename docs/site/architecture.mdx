@@ -1,0 +1,141 @@
+---
+title: Architecture
+description: How the Wails host, renderer, and Go backend fit together
+---
+
+# Architecture
+
+```
+Wails host — backend/cmd/labellabs-wails/
+  ├── main.go           Wails application setup, window, lifecycle, and events
+  ├── service.go        Typed Go backend bridge and request cancellation
+  ├── native_service.go Native dialogs, logging, stats, and atomic persistence
+  └── assets.go         Static asset and media handler
+
+Embedded frontend — backend/internal/frontend/
+  └── assets.go         Embedded window icon and staged production renderer
+
+Wails renderer — src/
+  ├── index.html       App layout
+  ├── api.ts           Wails adapter: generated bindings → window.api (loaded before app.js)
+  ├── bindings/        Generated Wails bindings (never edited)
+  ├── app.ts           Entry point: imports every feature module, init, test re-exports
+  ├── shortcuts.ts     Global keyboard shortcuts
+  ├── host.ts          Native menu/context-menu actions, close confirm, sleep/wake
+  ├── titlebar.ts      Frameless-window title bar controls
+  ├── global.d.ts      Window.api typing, derived from api.ts
+  ├── core/            Shared state and helpers (no feature logic)
+  │   ├── types.ts     Shared domain and API result types (types only)
+  │   ├── state.ts     Shared state and constants
+  │   ├── ui.ts        DOM helpers, toasts, confirm dialog, AI error text
+  │   ├── overlays.ts  Modal/menu plumbing and Escape-closes-topmost
+  │   ├── storage.ts   localStorage wrappers
+  │   └── log.ts       Logging and global error capture
+  ├── canvas/          Canvas geometry, view, drawing, input
+  │   ├── geometry.ts  Coordinate conversion and label geometry
+  │   ├── view.ts      Canvas element, zoom, pan, fit
+  │   ├── draw.ts      Canvas redraw and rendering
+  │   └── input.ts     Tools, hit testing, pointer input
+  ├── labels/          The loaded image's labels
+  │   ├── store.ts     Load, save, undo, carry-forward, delete
+  │   └── panel.ts     Label list rendering and selection
+  ├── images/
+  │   └── list.ts      Image list, filters, thumbnails, navigation
+  ├── folder/          The open folder
+  │   ├── open.ts      Open/refresh, crash recovery, progress chip, drag and drop
+  │   ├── session.ts   Session restore and recent folders
+  │   └── actions.ts   Clear all labels, delete image
+  ├── classes/         Class palette and CRUD UI
+  │   ├── palette.ts   Class colors and names
+  │   └── panel.ts     Class persistence, editing, and renumbering
+  ├── ai/
+  │   └── autolabel.ts Auto-label modal: models, class mapping, runs
+  ├── export/
+  │   └── panel.ts     Dataset export modal
+  ├── settings/
+  │   └── panel.ts     Version, stats, AI tiers, PyTorch converter
+  ├── tutorial/        Tutorial data and overlay
+  │   ├── steps.ts     Tutorial step definitions
+  │   └── overlay.ts   Tutorial navigation and completion
+  └── style.css        Styles
+
+Go backend — backend/
+  └── internal/
+        ├── api/       Typed service methods for Wails; HTTP handlers retained for tests
+        ├── folder/    Image listing, .txt label files, classes.json, .ll_meta,
+        │              Store (single owner of the open folder) + crash journal
+        ├── label/     YOLO ↔ pixel conversion, fingerprints, FixedJS
+        ├── export/    YOLO dataset export, deterministic Mulberry32 split
+        ├── cache/     Thumbnails (disk), full-image LRU (RAM), image decode
+        ├── infer/     ORT binding, letterbox, decode, NMS; loads the Windows ML (Windows) or
+        │              ONNX Runtime (Linux, macOS) library from the app directory
+        ├── gpu/       GPU/DX12 detection, tier selection (cpu, directml, winml)
+        └── logging/   Same file, format and categories as internal/logging
+```
+
+## Process boundaries
+
+- **Renderer never touches Node.** All operations go through `window.api`,
+  implemented by the Wails adapter `src/api.ts` using the generated Go service bindings in `src/bindings/`.
+- **The one direct renderer→backend path is the full image.** The canvas
+  `<img>` uses the relative `/img/<name>` URL exposed by `src/api.ts`;
+  the Wails asset handler in `assets.go` serves the image from the backend
+  service. List thumbnails do *not* use this path.
+- **The Wails host owns native UI and service binding.** `main.go` registers
+  the Go service, native dialogs, file-drop events, and embedded assets;
+  `src/api.ts` maps those bindings to `window.api`. Production builds temporarily
+  stage `build/minified/src` under the Go package and embed it in the
+  executable. Only `--dev` reads from disk, serving the `build/dev/src` bundles.
+- **The Go backend owns every file in the open folder.** One process, one
+  `sync.RWMutex` — which is why there is no lockfile, no stale-lock
+  reclamation, and no TOCTOU race.
+
+The HTTP handlers in `internal/api` remain for compatibility tests. No command
+starts a separate backend listener.
+
+## Events
+
+The Wails host emits backend progress topics as Wails application events.
+The adapter subscribes to:
+
+- `folder:progress`
+- `export:progress`
+- `ai:batch-progress`
+- `ai:install-event`
+- `labels:saveBatch-progress`
+
+## Tech stack
+
+- **Wails v3**: desktop shell and native dialogs. The web view is WebView2 on
+  Windows, WebKitGTK 6.0 on Linux, and WKWebView on macOS.
+- **Go 1.26.5**: module version in `backend/go.mod`; `CGO_ENABLED=0` for Windows
+  builds, `CGO_ENABLED=1` for the Linux and macOS builds in `scripts/build-unix.sh`
+- **ONNX Runtime**: Windows ML 2.5.96 (ORT 1.28.3) on Windows, fetched at build
+  time by `scripts/fetch-winml.ps1`, shipped beside the exe and bound through
+  `windows.LazyDLL`. 1.32.0 on Linux and macOS, downloaded at build time by
+  `scripts/fetch-ort.sh` and bound through `purego`. The binding does not
+  use cgo.
+- **terser** + **cssnano** + **html-minifier-terser** — production minification
+- **ESLint 10** — flat ESM config (`eslint.config.mjs`), `node` + `browser`
+  globals, `api` exposed as readonly global
+
+Direct Go dependencies include `golang.org/x/image` (BMP/WebP/TIFF decode and
+CatmullRom resize), `golang.org/x/sys` (Windows bindings),
+`github.com/ebitengine/purego` (Linux and macOS loading of the ONNX Runtime
+library), and Wails v3 (desktop host). The Wails service calls the Go packages directly.
+
+## Conventions
+
+- The renderer under `src/` is strict TypeScript ES modules. Relative imports
+  keep explicit `.js` extensions, which resolve to the `.ts` sources; use
+  `import type` for type-only imports.
+- **No framework in the renderer** — plain DOM + canvas organized as ES
+  modules under `src/`, with `app.ts` as the entry point.
+- `app.ts` must remain the entry point because `src/index.html` loads
+  `/app.js` right after `/api.js`, and it must not import `api.ts` code (tests load
+  it under a mocked `window.api`). Cross-module functions use `function` declarations because the
+  module graph contains import cycles and only hoisted declarations survive
+  them.
+- **Use `bun`, not `npm`** for every script, install, and test invocation.
+- **Windows PowerShell 5.1 scripts** (built into Windows) for Windows build/installer tooling. `scripts/build-unix.sh` and `scripts/fetch-ort.sh` are Bash scripts for Linux and macOS packaging. Cross-platform steps such as `scripts/minify.js` run on Bun.
+- Comments document "why", not "what" and are preserved across edits.
