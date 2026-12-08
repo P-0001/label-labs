@@ -138,7 +138,7 @@ Change resource limits in **Settings**. The app persists them in the `resources`
 4. To generate predictions, open **Auto-label**, load a model, map its classes, and choose the current image or a batch. Review the resulting labels on the canvas.
 5. Open **Export**, choose the image range and output folder, and review the split preview. The default copies original images, reserves 10% for validation, and uses seed 42. Labeled and viewed images are included by default. Untouched images can be included as background. The output contains `data.yaml` and matching `images/` and `labels/` split directories.
 
-See the [quickstart](docs/site/quickstart.mdx), [AI auto-labeling](docs/site/ai-auto-labeling.mdx), [export guide](docs/site/export.mdx), [label format](docs/site/label-format.mdx), [AI inference](docs/site/ai-inference.mdx), and [dataset export](docs/site/dataset-export.mdx) for details.
+See the [quickstart](https://label-labs.mintlify.app/quickstart), [AI auto-labeling](https://label-labs.mintlify.app/ai-auto-labeling), [export guide](https://label-labs.mintlify.app/export), [label format](https://label-labs.mintlify.app/label-format), [AI inference](https://label-labs.mintlify.app/ai-inference), and [dataset export](https://label-labs.mintlify.app/dataset-export) for details.
 
 ## Development and testing
 
