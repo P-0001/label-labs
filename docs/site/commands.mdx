@@ -10,8 +10,9 @@ All scripts are run with `bun`, not `npm`.
 | Command | Purpose |
 |---|---|
 | `bun run init` | First-time setup: `bun install`, regenerate bindings, `go mod tidy`, then format and lint |
-| `bun run docs:dev` | Preview this docs site locally with Mintlify (`bunx mint dev`) |
-| `bun run docs:update` | Update the Mintlify CLI used for the docs site |
+| `bun run docs:dev` | Preview this docs site locally with the pinned Mintlify CLI (`mint dev` in `docs/site`) |
+| `bun run docs:validate` | Validate and build the docs site with the pinned Mintlify CLI (`mint validate` in `docs/site`) |
+| `bun run docs:update` | Bump the pinned `mint` dev dependency to the latest release (`bun update --latest --exact mint`) |
 | `bun run dev` | Build and launch the Wails app in dev mode (DevTools open, `--dev` flag); `src/` is bundled into `build/dev/src` and rebuilt on save, reload with Ctrl+R |
 | `bun run dev:frontend` | One-shot dev renderer build into `build/dev/src` (`--watch` keeps rebuilding) |
 | `bun run start` | Build and launch the Wails app in production mode |

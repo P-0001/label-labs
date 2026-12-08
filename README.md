@@ -4,7 +4,9 @@
 
 # Label Labs
 
-Label Labs is a desktop app for labeling images with bounding boxes and pose keypoints and exporting them as YOLO training datasets. It runs on Windows x64, Linux x64 and arm64, and macOS on Apple Silicon. Labeling, export, and inference with a local ONNX model work offline.
+Label Labs is a plug-and-play desktop app for labeling image datasets. Draw bounding boxes and pose keypoints by hand, run a YOLO model to auto-label a single image or a whole folder, and export a YOLO training dataset.
+
+YOLO models in ONNX format run on CPU out of the box with no Python setup. On Windows with a DirectX 12 GPU, enable acceleration in one click by choosing **Use** next to **DirectML** under **Settings > AI acceleration**. Labeling, export, and local ONNX inference work offline on Windows x64, Linux x64 and arm64, and macOS on Apple Silicon.
 
 [Download the Windows installer or portable ZIP, or the Linux or macOS archive, from the latest release.](https://github.com/P-0001/label-labs/releases/latest) To see whether a newer version exists, use **Check for updates** in Settings.
 
@@ -12,7 +14,7 @@ Label Labs is a desktop app for labeling images with bounding boxes and pose key
   <img src="docs/site/images/app-overview.png" alt="Label Labs with a folder open, showing the image list, the canvas with boxes, and the class list">
 </p>
 
-New to Label Labs? Start with the [install guide](docs/site/install.mdx) and the [quickstart](docs/site/quickstart.mdx).
+New to Label Labs? Read the [online documentation](https://label-labs.mintlify.app/), starting with the [install guide](https://label-labs.mintlify.app/install) and [quickstart](https://label-labs.mintlify.app/quickstart).
 
 ## Key features
 
