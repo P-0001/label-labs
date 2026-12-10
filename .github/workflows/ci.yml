@@ -153,13 +153,22 @@ jobs:
 
       # The runtime ships beside the exe, so real-runtime tests load it via LL_ORT_LIBRARY.
       - name: Fetch Windows ML runtime
-        shell: bash
+        shell: pwsh
         run: |
-          scripts/fetch-winml.sh build/winml/win-x64
-          unzip -p build/winml/.cache/winml-2.5.96.nupkg include/winml/onnxruntime_c_api.h > build/winml/onnxruntime_c_api.h
-          echo "LL_ORT_HEADER=$GITHUB_WORKSPACE/build/winml/onnxruntime_c_api.h" >> "$GITHUB_ENV"
-          echo "LL_ORT_LIBRARY=$GITHUB_WORKSPACE/build/winml/win-x64/onnxruntime.dll" >> "$GITHUB_ENV"
-          echo "LL_REQUIRE_ORT=1" >> "$GITHUB_ENV"
+          $runtimeDir = & ./scripts/fetch-winml.ps1
+          $winmlDir = Split-Path -Parent $runtimeDir
+          $header = Join-Path $winmlDir "onnxruntime_c_api.h"
+          $package = Join-Path $winmlDir ".cache/winml-2.5.96.nupkg"
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($package)
+          try {
+            $entry = $archive.GetEntry("include/winml/onnxruntime_c_api.h")
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $header, $true)
+          } finally {
+            $archive.Dispose()
+          }
+          "LL_ORT_HEADER=$header" >> $env:GITHUB_ENV
+          "LL_ORT_LIBRARY=$(Join-Path $runtimeDir 'onnxruntime.dll')" >> $env:GITHUB_ENV
+          "LL_REQUIRE_ORT=1" >> $env:GITHUB_ENV
 
       - name: Tests
         run: bun run test
