@@ -12,7 +12,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  source:
+    name: Check release branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check tagged commit is on its release branch
+        run: |
+          branch=master
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            branch=preview
+          fi
+          if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$branch"; then
+            echo "::error::Tag $GITHUB_REF_NAME must point to a commit on $branch."
+            exit 1
+          fi
+
   windows:
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -83,6 +106,7 @@ jobs:
 
   # Parallel to the job above: the offline build takes ~10 min, the rest under 5.
   offline:
+    needs: source
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -154,6 +178,7 @@ jobs:
 
   linux:
     name: linux-${{ matrix.arch }}
+    needs: source
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
@@ -216,6 +241,7 @@ jobs:
           if-no-files-found: error
 
   macos:
+    needs: source
     runs-on: macos-latest
     timeout-minutes: 90
     env:

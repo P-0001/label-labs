@@ -106,5 +106,5 @@ docs/site/                 User-facing MDX documentation
 ## Git & PR Conventions
 
 - Use the recent history's imperative subjects with an optional scope, e.g. `fix(styles): align autofill fill with shadow rules`. Branch examples include `docs/readme` and `perf/large-folder-memory`; the repository specifies no mandatory prefix or PR template.
-- Target `master` for normal integration. Pull requests and pushes to `master` trigger Linux checks and Windows tests/build smoke in `.github/workflows/ci.yml`.
-- Reserve `v*` tags for release publishing. The release workflow checks the tag against the version in `package.json`.
+- Target `develop` for small, backward-compatible changes and `preview` for beta, large, or breaking work. Promote vetted changes to `master` by pull request after Linux, macOS, and Windows CI checks pass.
+- Tag stable releases from `master` and prereleases from `preview`. See [Branches and releases](README.md#branches-and-releases) for the release workflow.
