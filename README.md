@@ -142,6 +142,22 @@ See the [quickstart](https://label-labs.mintlify.app/quickstart), [AI auto-label
 
 ## Development and testing
 
+### Branches and releases
+
+| Branch    | Use                                                                  |
+| --------- | -------------------------------------------------------------------- |
+| `master`  | Stable releases ready for users.                                     |
+| `develop` | Bug fixes and small, backward-compatible updates.                    |
+| `preview` | Beta work, large features, and changes that may break compatibility. |
+
+Open routine pull requests against `develop` and experimental ones against `preview`. Promote vetted work to `master` through a release pull request. Bring stable fixes back into `develop` and `preview` so both branches stay current.
+
+CI runs on pull requests and on pushes to all three branches. GitHub requires the Linux, macOS, and Windows checks to pass before merging into `master`.
+
+For a public release, tag a commit on `master` with a version such as `v1.2.0`. For a beta, tag a commit on `preview` with a prerelease version such as `v2.0.0-beta.1`. The tag must match `package.json`, prefixed with `v`. GitHub lists beta builds as prereleases, and **Check for updates** uses the latest stable release.
+
+### Local checks
+
 Run these checks from the repository root after installing dependencies.
 
 With [Gitleaks](https://github.com/gitleaks/gitleaks) on your PATH, run `gitleaks git --redact=100 --log-opts="--all" .` to scan local Git history. Use `gitleaks git --redact=100 --staged .` to check staged changes before committing.
